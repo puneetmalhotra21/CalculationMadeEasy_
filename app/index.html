@@ -9,7 +9,10 @@
 <meta name="claude:search" content="A mobile-friendly mental-math training app with a short illustrated lesson, timed practice drills and memory exercises. It teaches fast calculation by building calm, steady use of working memory instead of tricks. Switch between English and Hindi. Similar to a brain-training or mental arithmetic course.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Hind:wght@400;500;600&display=swap">
+<script>(function(){function add(h){var l=document.createElement('link');l.rel='stylesheet';l.href=h;(document.head||document.documentElement).appendChild(l);}
+add('https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap');
+window.cmeLoadHindiFont=function(){if(window.cmeHindiFont)return;window.cmeHindiFont=1;add('https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&display=swap');};
+try{if(localStorage.getItem('cme-lang')==='hi')window.cmeLoadHindiFont();}catch(e){}})();</script>
 <style>
 /* Layout: one narrow phone-first column; a sticky three-way switch (Learn / Practice / Memory) over stacked panels. Calm teal = practice and calm; violet = memory work. */
 :root{
@@ -926,7 +929,7 @@ function gInit(){['#v-practice','#v-memory'].forEach(s=>{const d=document.create
 pLabels();mUI();mStats();learnInit();applyLang(true);gInit();show(location.hash.slice(1));
 
 function applyLang(first){
-  document.documentElement.lang=LANG==='hi'?'hi':'en';
+  document.documentElement.lang=LANG==='hi'?'hi':'en';if(LANG==='hi'&&window.cmeLoadHindiFont)window.cmeLoadHindiFont();
   document.querySelectorAll('[data-i18n]').forEach(el=>{const svg=el instanceof SVGElement;
     if(el.dataset.en==null)el.dataset.en=svg?el.textContent:el.innerHTML;
     const v=LANG==='hi'?(TRS[el.dataset.i18n]||el.dataset.en):el.dataset.en;
