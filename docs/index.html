@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Calculation Made Easy</title>
+<meta name="claude:search" content="A mobile-friendly mental-math training app with a short illustrated lesson, timed practice drills and memory exercises. It teaches fast calculation by building calm, steady use of working memory instead of tricks. Switch between English and Hindi. Similar to a brain-training or mental arithmetic course.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Hind:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow phone-first column; a sticky three-way switch (Learn / Practice / Memory) over stacked panels. Calm teal = practice and calm; violet = memory work. */
+:root{
+  --bg:#DCEBF6;--surface:#F8FBFE;--surface-2:#EBF4FA;--line:#C8DBEA;--line-2:#A8C3D9;
+  --ink:#16283A;--muted:#4D6375;
+  --calm:#2E7BB6;--on-calm:#FFFFFF;--calm-soft:#D2E6F5;--calm-ink:#1A4E77;
+  --mem:#5F68B3;--mem-soft:#E6E8F8;--mem-ink:#3A4185;
+  --warn:#AE8140;--ok:#3B876B;--ok-soft:#E0F0E9;--bad:#BE645C;--bad-soft:#F7E7E5;
+  --band:#C6DFF2;--try-bg:#EEF6FC;
+  --f-d:'Sora','Hind',ui-sans-serif,system-ui,sans-serif;--f-b:'Inter','Hind',ui-sans-serif,system-ui,sans-serif;--f-m:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1924;--surface:#13212D;--surface-2:#192A39;--line:#253A4C;--line-2:#34516A;
+  --ink:#E2EBF3;--muted:#95A9BA;
+  --calm:#6DB0DE;--on-calm:#0A1C2A;--calm-soft:#17354F;--calm-ink:#B4D7EF;
+  --mem:#A4AAE2;--mem-soft:#272B4C;--mem-ink:#D0D3F4;
+  --warn:#D6AD66;--ok:#7CC2A5;--ok-soft:#183027;--bad:#DE958E;--bad-soft:#382321;
+  --band:#17314A;--try-bg:#162836;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1924;--surface:#13212D;--surface-2:#192A39;--line:#253A4C;--line-2:#34516A;
+  --ink:#E2EBF3;--muted:#95A9BA;
+  --calm:#6DB0DE;--on-calm:#0A1C2A;--calm-soft:#17354F;--calm-ink:#B4D7EF;
+  --mem:#A4AAE2;--mem-soft:#272B4C;--mem-ink:#D0D3F4;
+  --warn:#D6AD66;--ok:#7CC2A5;--ok-soft:#183027;--bad:#DE958E;--bad-soft:#382321;
+  --band:#17314A;--try-bg:#162836;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-b);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 32px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-d);font-weight:600;text-wrap:balance;margin:0;letter-spacing:-.01em}
+header{padding-block:20px 6px}
+header h1{font-size:22px}
+.tagline{font-family:var(--f-m);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--calm);margin-top:2px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);font:500 14px var(--f-b);height:38px;border-radius:9px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--calm-soft);color:var(--calm-ink)}
+.tab:focus-visible,.btn:focus-visible,.key:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--calm);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--f-m);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{color:var(--muted);font-size:14px;margin:0}
+p{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.lb{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+select,input.txt{width:100%;height:42px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);color:var(--ink);font:500 14px var(--f-b);padding:0 10px}
+input.txt{font-family:var(--f-m);font-size:18px;text-align:center}
+select:disabled{opacity:.55}
+.btn{appearance:none;height:44px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);font:500 14px var(--f-b);cursor:pointer;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active,.key:active{transform:scale(.98)}
+.btn.primary{background:var(--calm);border-color:var(--calm);color:var(--on-calm)}
+.btn.mem{background:var(--mem);border-color:var(--mem);color:var(--surface)}
+.btn.block{width:100%}
+.btn.sm{height:34px;font-size:13px;padding:0 10px}
+.stage{position:relative;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;min-height:178px;transition:background .8s}
+.stage.calm{background:var(--calm-soft)}
+.ring{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;border:1.5px solid var(--calm);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.stage.calm.run .ring{opacity:1;animation:br 8s ease-in-out infinite}}
+@keyframes br{0%,100%{transform:scale(.68);opacity:.3}50%{transform:scale(1.05);opacity:.85}}
+.toprow{position:relative;display:flex;justify-content:space-between;align-items:center;min-height:52px;font-size:13px;color:var(--muted);gap:8px}
+.q{position:relative;font-family:var(--f-m);font-weight:600;font-size:32px;margin:6px 0 4px;transition:opacity .5s;font-variant-numeric:tabular-nums}
+.q.hint{font-family:var(--f-b);font-weight:500;font-size:18px;color:var(--muted)}
+.q.small{font-family:var(--f-b);font-weight:500;font-size:16px}
+.q.fade{opacity:0}
+.ans{position:relative;font-family:var(--f-m);font-size:26px;min-height:38px;color:var(--calm);border-bottom:1.5px solid var(--line-2);width:60%;margin:0 auto;font-variant-numeric:tabular-nums}
+.msg{position:relative;font-size:13px;min-height:20px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.soft{color:var(--muted)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.key{appearance:none;height:50px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font:600 20px var(--f-m);cursor:pointer}
+.key.act{background:var(--calm-soft);color:var(--calm-ink);border-color:var(--calm)}
+.mem-view .key.act{background:var(--mem-soft);color:var(--mem-ink);border-color:var(--mem)}
+.stat{background:var(--surface-2);border-radius:10px;padding:8px;text-align:center}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-family:var(--f-m);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.clk{position:relative;width:52px;height:52px}
+.clk span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 14px var(--f-m);color:var(--ink)}
+#p-arc{transition:stroke-dashoffset 1s linear,stroke .3s}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:46px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted)}
+.sl{appearance:none;cursor:pointer;color:var(--ink);min-width:52px;max-width:76px;height:46px;padding:0 6px;border:1px solid var(--line-2);border-radius:10px;display:flex;align-items:center;justify-content:center;font:600 18px var(--f-m);background:var(--surface)}
+.sl.cur{border:2px solid var(--mem)}
+.sl.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.sl.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.mem-stage{background:var(--mem-soft)}
+.mem-stage .q{color:var(--mem-ink)}
+.card-body{display:flex;flex-direction:column;gap:12px;min-height:340px}
+.card-body h2{font-size:20px}
+.dots{display:flex;gap:6px;justify-content:center}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--line-2);transition:width .3s}
+.dot.on{width:22px;background:var(--calm)}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fb{font-size:14px;min-height:22px}
+.lane{border-radius:12px;padding:10px 12px;min-height:80px}
+.lane .k{font-size:12px;margin-bottom:2px}
+.lane .v{font:600 20px var(--f-m)}
+.lane.rt{background:var(--mem-soft);color:var(--mem-ink)}
+.lane.rn{background:var(--calm-soft);color:var(--calm-ink)}
+.lane.wr{background:var(--surface-2);color:var(--ink)}
+.lane.on{outline:2px solid currentColor;outline-offset:-2px}
+.paper{display:flex;gap:6px;justify-content:flex-end;padding-right:6px}
+.cell{width:42px;height:50px;border-bottom:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font:600 26px var(--f-m)}
+.cell.new{color:var(--calm)}
+.steplog{font-size:14px;padding:6px 10px;border-radius:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pill{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;font-family:var(--f-m);letter-spacing:.04em;text-transform:uppercase}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:14px;border-radius:7px}
+.bar b{font:600 13px var(--f-m);text-align:right}
+.path{display:flex;flex-direction:column;gap:8px}
+.path div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
+.path em{font-style:normal;font:600 12px var(--f-m);width:26px;height:26px;border-radius:13px;background:var(--calm-soft);color:var(--calm-ink);display:flex;align-items:center;justify-content:center}
+.note{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}
+.row > *{flex:1}
+.hook{font:600 25px/1.25 var(--f-d);text-wrap:balance;letter-spacing:-.01em}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.phone{border:1px solid var(--line-2);border-radius:18px;padding:10px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px;min-width:0}
+.phone .chip{font:500 11px var(--f-m);color:var(--muted);letter-spacing:.03em}
+.phone .ram{font:600 16px var(--f-m)}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.apps i{aspect-ratio:1;border-radius:5px;background:var(--calm)}
+.apps i.off{background:transparent;border:1px dashed var(--line-2)}
+.tl{display:flex;flex-direction:column;gap:12px}
+.who{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.track{display:flex;height:30px;gap:0;border-radius:7px;overflow:hidden;transition:width .9s ease}
+.seg{transition:flex-grow .9s ease,background .6s}
+.seg.f{background:var(--mem)}
+.seg.g{background:var(--line-2)}
+.seg.g.red{background:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.plank{width:100%;max-width:100%;height:auto;display:block;background:var(--surface-2);border-radius:14px}
+#walker{transform-box:view-box;transform-origin:70px 57px;transition:transform .6s}
+#net{transition:opacity .6s}
+.plank.fear #net{opacity:0}
+.plank.fear #walker{transform:translateX(70px) rotate(-9deg)}
+.plank.safe #walker{transform:translateX(120px)}
+@media (prefers-reduced-motion:no-preference){
+ .plank.fear #walker{animation:wob 2.4s ease-in-out infinite}
+ .plank.safe #walker{animation:walk 5s linear infinite}
+}
+@keyframes walk{0%{transform:translateX(0)}80%,100%{transform:translateX(184px)}}
+@keyframes wob{0%,100%{transform:translateX(70px) rotate(0)}25%{transform:translateX(70px) rotate(-10deg)}50%{transform:translateX(73px) rotate(0)}75%{transform:translateX(70px) rotate(10deg)}}
+.article{gap:16px}
+.art-title{font-size:26px;line-height:1.2}
+.article > p,.article li{font-size:16px;line-height:1.7;max-width:62ch}
+.lead-big{font-size:17.5px!important;color:var(--ink)}
+.article h2{font-size:21px;margin-top:18px;scroll-margin-top:72px;display:flex;align-items:center;gap:10px}
+.article h2 span{font:600 13px var(--f-m);width:28px;height:28px;border-radius:14px;background:var(--calm-soft);color:var(--calm-ink);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pull{font:600 19px/1.4 var(--f-d);border-left:3px solid var(--calm);padding-left:14px;color:var(--ink);margin-block:4px}
+.toc{background:var(--surface-2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.toc button{appearance:none;border:0;background:transparent;color:var(--ink);font:500 14px var(--f-b);text-align:left;padding:7px 4px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.toc button:hover{background:var(--calm-soft)}
+.toc em{font:600 12px var(--f-m);font-style:normal;color:var(--calm);width:16px}
+.try{border:1.5px solid var(--calm);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--surface);position:relative}
+.try > .eyebrow{color:var(--calm)}
+.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.tblwrap{overflow-x:auto}
+table.steps{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.steps th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line-2)}
+table.steps td{padding:7px 8px;border-bottom:1px solid var(--line)}
+table.steps td:first-child{font-family:var(--f-m);color:var(--muted);width:36px}
+.tag{font:500 11px var(--f-m);padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.fact{background:var(--calm-soft);color:var(--calm-ink)}
+.tag.memo{background:var(--mem-soft);color:var(--mem-ink)}
+.loops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.loop{border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13.5px}
+.loop span{background:var(--surface);border-radius:10px;padding:7px 8px;width:100%;border:1px solid var(--line)}
+.loop i{font-style:normal;color:var(--muted);line-height:1}
+.loop small{color:var(--muted);font-size:12px;margin-top:4px}
+.loop.good{background:var(--ok-soft)}.loop.good span{border-color:var(--ok)}
+.loop.bad{background:var(--bad-soft)}.loop.bad span{border-color:var(--bad)}
+.limits{border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.limits summary{cursor:pointer;font-weight:500;color:var(--muted)}
+.limits ul{margin-top:8px}
+.article a{color:var(--calm)}
+[hidden]{display:none!important}
+.plan-h{font-size:19px;margin-top:4px}
+.plan{gap:10px}
+.plan li{font-size:16px;line-height:1.65}
+#v-memory .gm-hud,#v-memory .gm-badges{display:none}
+.rfs{display:flex;flex-direction:column;gap:14px}
+.rfs p{margin:0;font-size:16px;line-height:1.7;max-width:62ch}
+.lp{display:flex;flex-direction:column;gap:16px}
+.lp-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lp-dots{display:flex;gap:6px}
+.lp-dots .dot{appearance:none;border:0;padding:0;cursor:pointer;width:8px;height:8px;border-radius:4px;background:var(--line-2);transition:width .3s}
+.lp-dots .dot.on{width:22px;background:var(--calm)}
+.lp-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.choice2{display:grid;gap:8px}
+.more{display:flex;flex-direction:column;gap:16px;border-top:2px dashed var(--line-2);padding-top:16px;scroll-margin-top:80px}
+.more h3{font-size:19px}
+
+.hdr{background:var(--band);border-radius:16px;padding:14px 16px;margin-top:12px;align-items:center}
+.hdr .tagline{color:var(--calm-ink)}
+.hdr .lang{background:var(--surface)}
+.seg .tab[aria-selected="true"]{background:var(--calm);color:var(--on-calm)}
+.try{background:var(--try-bg);border:1px solid var(--line-2)}
+.try > .eyebrow{color:var(--calm-ink);font-weight:600}
+.article h2 span{background:var(--calm)!important;color:var(--on-calm)!important}
+.pull{background:var(--calm-soft);border-left-color:var(--calm);padding:10px 14px;border-radius:0 10px 10px 0}
+.toc{background:var(--calm-soft)}
+
+html[lang="hi"] .eyebrow,html[lang="hi"] .tagline,html[lang="hi"] .an-lbl,html[lang="hi"] .tag{font-family:var(--f-b);letter-spacing:0;text-transform:none}
+html[lang="hi"] .eyebrow,html[lang="hi"] .an-lbl{font-size:12.5px;font-weight:500}
+html[lang="hi"] .tagline{font-size:14px}
+html[lang="hi"] body{line-height:1.7}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lang{flex:0 0 auto;margin-top:4px}
+.mind{width:100%;max-width:100%;height:auto;display:block}
+.mind .ln *{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.mind .wire path{fill:none;stroke:var(--line-2);stroke-width:1.3;stroke-dasharray:3 4;transition:stroke .3s}
+.mind .wire path.go{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:5 5}
+@media (prefers-reduced-motion:no-preference){.mind .wire path.go{animation:flow .7s linear infinite}}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.mind .tx{fill:var(--ink);font-family:'JetBrains Mono',ui-monospace,monospace}
+.mind .tx.q{font-size:17px;font-weight:600}
+.mind .tx.s{font-size:9.5px;fill:var(--muted);font-family:Inter,ui-sans-serif,sans-serif}
+.mind .tx.s.on{fill:var(--ink);font-weight:600}
+.mind .tx.v{font-size:13px;font-weight:600}
+.mind .tx.f{font-size:11px;fill:var(--muted)}
+.mind .tx.f.on{fill:var(--ink);font-weight:700;text-decoration:underline}
+
+.an-seg{grid-template-columns:repeat(2,1fr)}
+.an-seg .tab[aria-pressed="true"]{background:var(--mem-soft);color:var(--mem-ink)}
+.an-zone{background:var(--surface-2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.an-lbl{font:500 11px var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.an-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.an-facts span{font:600 14px var(--f-m);text-align:center;padding:7px 4px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--muted);transition:background .35s,color .35s,transform .35s,border-color .35s}
+.an-facts span.on{background:var(--calm-soft);color:var(--calm-ink);border-color:var(--calm);transform:scale(1.04)}
+.an-ram{background:var(--mem-soft)}
+.an-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.an-slots i{font:600 20px var(--f-m);font-style:normal;height:46px;border-radius:10px;border:1.5px dashed var(--line-2);display:flex;align-items:center;justify-content:center;color:var(--mem-ink);transition:background .35s,opacity .6s,border-color .35s}
+.an-slots i.full{border-style:solid;border-color:var(--mem);background:var(--surface)}
+.an-slots i.hi{outline:3px solid var(--mem);outline-offset:1px}
+.an-slots i.fade{opacity:.4}
+.an-load{display:grid;grid-template-columns:auto minmax(0,1fr) 16px;gap:8px;align-items:center;font-size:12px;color:var(--mem-ink)}
+.an-bar{height:8px;border-radius:4px;background:var(--surface)}
+.an-bar b{display:block;height:100%;width:0;border-radius:4px;transition:width .4s,background .4s}
+.an-arrow{text-align:center;font:500 12px var(--f-m);color:var(--muted);margin:-4px 0}
+.an-cap{font-size:15px;font-weight:500;min-height:46px;text-align:center}
+@media (prefers-reduced-motion:reduce){.an-facts span,.an-slots i,.an-bar b{transition:none}}
+
+/* ===== Bold visual refresh ===== */
+:root{--bg:#EEF1FF;--surface:#FFFFFF;--surface-2:#F3F5FF;--line:#DDE2FA;--line-2:#BAC3F2;--ink:#14163B;--muted:#5A5F8C;--calm:#2F5BEA;--calm-soft:#DEE6FF;--calm-ink:#1C37A8;--mem:#8A3FFC;--mem-soft:#EDE0FF;--mem-ink:#5A1BB8;--try-bg:#F7F8FF;--g1:#2F5BEA;--g2:#8A3FFC;--g3:#FF4D9D;--grad:linear-gradient(135deg,var(--g1),var(--g2) 60%,var(--g3));--shadow:0 10px 30px -12px rgba(47,60,160,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0C24;--surface:#15173A;--surface-2:#1C1F4A;--line:#2B2F66;--line-2:#434A96;--ink:#EEF0FF;--muted:#A5ABDB;--calm:#7FA2FF;--calm-soft:#22306E;--calm-ink:#C7D6FF;--mem:#B98CFF;--mem-soft:#34246B;--mem-ink:#E3D2FF;--try-bg:#191C44;--shadow:0 10px 30px -12px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--bg:#0B0C24;--surface:#15173A;--surface-2:#1C1F4A;--line:#2B2F66;--line-2:#434A96;--ink:#EEF0FF;--muted:#A5ABDB;--calm:#7FA2FF;--calm-soft:#22306E;--calm-ink:#C7D6FF;--mem:#B98CFF;--mem-soft:#34246B;--mem-ink:#E3D2FF;--try-bg:#191C44;--shadow:0 10px 30px -12px rgba(0,0,0,.7)}
+.hdr{background:var(--grad);color:#fff;border-radius:24px;padding:20px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hdr::after{content:"";position:absolute;right:-30px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
+.hdr h1{font-size:28px;font-weight:600;line-height:1.1;color:#fff}
+.hdr .tagline{display:inline-block;margin-top:8px;background:rgba(255,255,255,.2);color:#fff;padding:3px 12px;border-radius:999px;font-weight:600}
+.hdr .lang{background:#fff;color:#2A2D7A;border:0;font-weight:600;position:relative;z-index:1}
+nav{padding-block:12px}
+nav .seg{background:var(--surface);border-radius:999px;padding:5px;box-shadow:var(--shadow)}
+nav .seg .tab{border-radius:999px;font-weight:600;height:40px}
+nav .seg .tab[aria-selected="true"]{background:var(--grad);color:#fff;box-shadow:0 6px 14px -6px rgba(138,63,252,.8)}
+.panel{border-radius:24px;border:0;box-shadow:var(--shadow)}
+.art-title{font-size:30px;line-height:1.15;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead-big{border-left:4px solid var(--g3);padding-left:14px}
+.eyebrow{font-weight:600;color:var(--mem)}
+.pull{background:var(--grad)!important;color:#fff!important;border-left:0!important;border-radius:18px!important;padding:16px 18px!important;font-size:21px;box-shadow:var(--shadow)}
+.article h2{font-size:23px}
+.article h2 span{background:var(--grad)!important;color:#fff!important;width:34px;height:34px;border-radius:12px;transform:rotate(-6deg);box-shadow:0 6px 14px -6px rgba(138,63,252,.7)}
+.toc{background:var(--surface-2)!important;border:1.5px dashed var(--line-2)}
+.toc button{border-radius:12px;font-weight:600}
+.toc em{color:#fff;background:var(--grad);width:22px;height:22px;border-radius:8px;text-align:center;line-height:22px}
+.try{background:var(--try-bg);border:1.5px solid var(--line-2);border-top:5px solid var(--g2);border-radius:18px;box-shadow:var(--shadow)}
+.try > .eyebrow::before{content:"✦ "}
+.btn{border-radius:14px;font-weight:600}
+.btn.primary{background:var(--grad);border:0;color:#fff;box-shadow:0 8px 18px -8px rgba(138,63,252,.9)}
+.btn.mem{background:linear-gradient(135deg,var(--g2),var(--g3));border:0;color:#fff}
+.key{border-radius:16px;box-shadow:0 3px 0 var(--line-2);background:var(--surface)}
+.key:active{box-shadow:none;transform:translateY(3px)}
+.stage{border-radius:20px}
+.stage.calm{background:linear-gradient(160deg,var(--calm-soft),var(--mem-soft))}
+.stat{border-radius:14px;background:var(--calm-soft)}
+.stat .v{color:var(--calm-ink)}
+/* game layer */
+.gm-hud{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--grad);color:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--shadow)}
+.gm-n{display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.22);font:600 11px var(--f-m);line-height:1.15}
+.gm-n em{font-style:normal;font-size:22px}
+.gm-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-bottom:6px}
+.gm-bar{height:10px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden}
+.gm-bar i{display:block;height:100%;width:0;border-radius:6px;background:#FFE066;transition:width .5s}
+.gm-combo{font:600 15px var(--f-m);text-align:center;min-width:56px;background:rgba(255,255,255,.2);border-radius:12px;padding:6px 8px}
+.gm-combo.hot{background:#FFB020;color:#3B2300;animation:gmp .7s ease-in-out infinite alternate}
+.gm-badges{display:flex;gap:6px;flex-wrap:wrap}
+.gm-b{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--calm-soft);color:var(--calm-ink);font-weight:600;white-space:nowrap}
+.gm-b.lock{opacity:.4;filter:grayscale(1)}
+.gm-pop{position:fixed;left:50%;z-index:30;pointer-events:none;font:700 24px var(--f-d);color:#fff;background:var(--grad);padding:6px 16px;border-radius:999px;box-shadow:var(--shadow);white-space:nowrap;animation:gmup 1.1s ease-out forwards}
+.gm-c{position:fixed;left:50%;top:34%;z-index:30;pointer-events:none;font-size:22px;animation:gmc 1.3s ease-out forwards}
+@keyframes gmup{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-50px)}}
+@keyframes gmc{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+@keyframes gmp{to{transform:scale(1.07)}}
+@keyframes gms{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:gms .3s}
+@media (prefers-reduced-motion:reduce){.gm-pop,.gm-combo.hot,.shake{animation:none}.gm-bar i{transition:none}}
+</style>
+
+<div class="wrap">
+<header class="hdr">
+  <div><h1 data-i18n="k0">Calculation Made Easy</h1>
+  <div data-i18n="k1" class="tagline">Run fast slowly</div></div>
+  <button type="button" class="btn sm lang" id="lang-btn" aria-label="हिंदी में देखें">हिंदी</button>
+</header>
+<nav aria-label="Sections">
+  <div class="seg" role="tablist">
+    <button data-i18n="k2" class="tab" role="tab" id="t-learn" data-v="learn" aria-selected="true">Learn</button>
+    <button data-i18n="k3" class="tab" role="tab" id="t-memory" data-v="memory" aria-selected="false">Improve RAM</button>
+    <button data-i18n="k4" class="tab" role="tab" id="t-practice" data-v="practice" aria-selected="false">Practice</button>
+  </div>
+</nav>
+
+<!-- LEARN -->
+<section id="v-learn" class="panel article" aria-label="Learn">
+  <div class="lp-top"><span class="eyebrow" id="lp-count"></span><div class="lp-dots" id="lp-dots"></div></div>
+  <div class="lp" data-page="0">
+  <div data-i18n="n1" class="eyebrow">The method · 6 short pages</div>
+  <h1 data-i18n="n2" class="art-title">How do toppers calculate fast without tricks?</h1>
+  <p data-i18n="n3" class="lead-big">Before you say “they just have a fast mind”, here is something surprising: many toppers don’t remember tables beyond 15.</p>
+  <p data-i18n="n4">So how do they do it? Ask a friend who calculates fast, without tricks and without tables up to 100, to teach you how. Most will say: “I don’t know. I just do it, and it happens.”</p>
+  <p data-i18n="n5">They can’t explain it, because the answer is so simple and small that nobody notices it happening, not even them.</p>
+  <p data-i18n="n6" class="pull">What if you could see exactly what happens in a topper’s mind during a calculation? Then you could calculate like them too, without tricks and without tables up to 100.</p>
+  <button type="button" class="btn primary block" data-next data-i18n="n7">Let’s begin →</button>
+  </div>
+  <div class="lp" data-page="1" hidden>
+  <h2 data-i18n="n10"><span>1</span>RAM vs processor</h2>
+  <p data-i18n="n11">When you buy a phone on Amazon or Flipkart, how do you judge which one will feel faster: by its RAM, or by its processor?</p>
+  <div data-i18n="k44" class="phones"><div class="phone"><span class="chip">Processor · same</span><span class="ram">4 GB RAM</span><div class="apps"><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div><span class="note">Keeps reloading apps</span></div><div class="phone"><span class="chip">Processor · same</span><span class="ram">12 GB RAM</span><div class="apps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="note">Keeps apps ready</span></div></div>
+  <p data-i18n="n12">If you said RAM, look at its full form: Random Access <b>Memory</b>. So you are judging a phone’s speed by its memory, not by its processor.</p>
+  <p data-i18n="n13">By that logic, should toppers be slower than students who memorise tricks and tables? 🤔 No. Toppers use their RAM better. Learning more tables and tricks by heart only adds more things to remember. It doesn’t make your RAM work better.</p>
+  <p data-i18n="n14" class="pull">We can upgrade a phone’s RAM. Can we improve our mind’s RAM, like toppers? Yes. Let’s see how.</p>
+  </div>
+  <div class="lp" data-page="2" hidden>
+  <h2 data-i18n="n20"><span>2</span>The RAM of your mind</h2>
+  <p data-i18n="n21">Watch what happens inside the mind during 87 × 9.</p>
+  <div class="try" id="hm">
+    <div data-i18n="k50" class="eyebrow">Watch · inside the mind, 87 × 9</div>
+    <svg class="mind" viewBox="0 0 320 304" role="img" aria-label="Line drawing of a head: the eye reads a sum, working memory asks long-term memory for facts, and the hand writes the answer digit by digit">
+      <g class="ln">
+        <rect x="10" y="40" width="86" height="44" rx="6"/>
+        <path d="M150 284 L150 250 Q122 248 118 232 L112 217 Q104 211 110 203 L102 187 Q98 180 107 176 L116 154 Q114 52 200 44 Q296 40 304 136 Q308 198 250 226 L250 284"/>
+        <path d="M124 158 Q131 152 138 158 Q131 163 124 158 Z"/>
+        <rect x="140" y="92" width="58" height="46" rx="8"/>
+        <rect x="214" y="80" width="62" height="88" rx="8"/>
+        <rect x="12" y="232" width="100" height="50" rx="4"/>
+        <path d="M116 276 L138 254 M134 250 L142 258"/>
+      </g>
+      <g class="wire">
+        <path id="hw0" d="M96 66 Q118 104 127 152"/>
+        <path id="hw1" d="M138 156 Q154 154 162 140"/>
+        <path id="hw2" d="M198 108 L214 108"/>
+        <path id="hw3" d="M214 124 L198 124"/>
+        <path id="hw4" d="M152 140 Q136 204 98 232"/>
+      </g>
+      <text class="tx q" x="53" y="68" text-anchor="middle">87 × 9</text>
+      <text data-i18n="k51" class="tx s" x="53" y="33" text-anchor="middle">what the eye sees</text>
+      <text data-i18n="k52" class="tx s" x="169" y="105" text-anchor="middle">RAM</text>
+      <text data-i18n="k53" class="tx s" x="245" y="94" text-anchor="middle">memory</text>
+      <text class="tx v" id="hm-ram" x="169" y="127" text-anchor="middle"></text>
+      <text class="tx f" id="hm-f0" x="245" y="115" text-anchor="middle">7×9=63</text>
+      <text class="tx f" id="hm-f1" x="245" y="136" text-anchor="middle">8×9=72</text>
+      <text class="tx f" id="hm-f2" x="245" y="157" text-anchor="middle">2+6=8</text>
+      <text class="tx v" id="hm-paper" x="62" y="263" text-anchor="middle"></text>
+      <text data-i18n="k54" class="tx s" x="62" y="298" text-anchor="middle">paper</text>
+    </svg>
+    <div class="an-cap" id="hm-cap" aria-live="polite"></div>
+    <div class="row" style="justify-content:space-between"><span class="note" id="hm-step"></span><button type="button" class="btn sm" id="hm-play" style="flex:0 0 auto">⏸ Pause</button></div>
+  </div>
+  <p data-i18n="n22">Every mind breaks this sum into small pieces: 7 × 9, then 8 × 9, then 72 + 6.</p>
+  <p data-i18n="n23">Now do one thing: give these pieces to anyone one at a time, and you all answer at about the same speed 😮 Check yours:</p>
+  <div class="try">
+    <div data-i18n="k56" class="eyebrow">Try it · your basic speed</div>
+    <p data-i18n="k57" class="lead">Answer 10 basic facts calmly. There’s no clock on screen, but each answer is timed.</p>
+    <div id="ft" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <p data-i18n="n24">So if every big calculation is made of small ones, and everyone handles the small ones alike, why do you fall behind a topper on 87 × 9? 🤔</p>
+  <p data-i18n="n25" class="pull">Most of us process alike. The problem is RAM.</p>
+  <p data-i18n="n68">Look closer at a sum like 68 × 9: only 3 of its 10 steps are calculation. Almost all the rest is memory: storing a number and fetching it back.</p>
+  <p data-i18n="n26">Can you spot the RAM in the animation? It is keeping a number in mind and using it when it’s needed, like holding the carry 6 while working out 8 × 9. That’s why a phone with more RAM feels faster: it keeps things ready and delivers them when needed.</p>
+  <div class="choice2"><button type="button" class="btn" id="more-btn" aria-expanded="false" aria-controls="more" data-i18n="n27">Learn more: how smart people calculate</button><button type="button" class="btn primary" data-next data-i18n="n28">Next: problem vs goal →</button></div>
+  <div class="more" id="more" hidden>
+  <h3 data-i18n="n29">How smart people calculate</h3>
+  <p data-i18n="k45">Ask yourself what 5 × 3 is. You answered instantly, but you didn’t add 5 + 5 + 5. Your mind fetched a stored answer. Small facts aren’t calculated; they are retrieved from memory.</p>
+  <div class="try">
+    <div data-i18n="k23" class="eyebrow">Try it</div>
+    <div class="stage calm" style="min-height:110px"><div class="msg soft" id="r-tip"></div><div class="q hint" id="r-q">Ready?</div></div>
+    <button data-i18n="k46" class="btn primary block" id="r-go">Try not to answer this</button>
+    <div class="choice" id="r-ch" hidden><button data-i18n="k47" class="btn" data-a="0">It appeared anyway</button><button data-i18n="k48" class="btn" data-a="1">I didn’t think of it</button></div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+  </div>
+  <p data-i18n="k60">Ask a smart student and yourself 8 × 9, 6 × 9 or 54 + 7, and you both answer at the same speed. Ask 68 × 9 and they say 612 while you are still working. Slow the sum down and every step appears. This is the long way, done entirely in the mind:</p>
+  <div data-i18n="k61" class="tblwrap"><table class="steps">
+    <thead><tr><th>Step</th><th>What the mind does</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>8 × 9 = 72</td><td><span class="tag fact">Fact</span></td></tr>
+      <tr><td>2</td><td>Store 72 in mind</td><td><span class="tag memo">Memory</span></td></tr>
+      <tr><td>3</td><td>6 × 9 = 54</td><td><span class="tag fact">Fact</span></td></tr>
+      <tr><td>4</td><td>Store 54 in mind</td><td><span class="tag memo">Memory</span></td></tr>
+      <tr><td>5</td><td>Go back for the result of step 1</td><td><span class="tag memo">Memory</span></td></tr>
+      <tr><td>6</td><td>Take the 7 from 72</td><td><span class="tag memo">Memory</span></td></tr>
+      <tr><td>7</td><td>Fetch the result of step 3, 54</td><td><span class="tag memo">Memory</span></td></tr>
+      <tr><td>8</td><td>54 + 7 = 61</td><td><span class="tag fact">Fact</span></td></tr>
+      <tr><td>9</td><td>Fetch the remaining 2</td><td><span class="tag memo">Memory</span></td></tr>
+      <tr><td>10</td><td>Write 612</td><td><span class="tag">Write</span></td></tr>
+    </tbody></table></div>
+  <p data-i18n="k62" class="pull">Only 3 of 10 steps are calculation. The race is won on the memory steps.</p>
+  <p data-i18n="k63">So how good is your RAM at holding numbers? Find out in ten seconds.</p>
+  <div class="try" style="border-color:var(--mem)">
+    <div data-i18n="k64" class="eyebrow" style="color:var(--mem)">Try it · test your RAM</div>
+    <div id="rt" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <p data-i18n="k65">Smart students shorten this long way, often without noticing. They write each digit the moment it is final, so the mind holds only the carry. Mind and hand move in one rhythm: retrieve, write, retain.</p>
+  <div class="try anim" id="an">
+    <div data-i18n="k66" class="eyebrow">Watch · memory at work in 68 × 9</div>
+    <div class="seg an-seg" role="group" aria-label="Way of calculating"><button data-i18n="k67" type="button" class="tab" id="an-long" aria-pressed="true">The long way</button><button data-i18n="k68" type="button" class="tab" id="an-smart" aria-pressed="false">The smart way</button></div>
+    <div class="an-zone"><div data-i18n="k69" class="an-lbl">Long-term memory · stored facts</div><div class="an-facts" id="an-facts"><span>8 × 9 = 72</span><span>6 × 9 = 54</span><span>4 + 7 = 11</span><span>5 + 1 = 6</span></div></div>
+    <div data-i18n="k70" class="an-arrow" aria-hidden="true">↓ fetch</div>
+    <div class="an-zone an-ram"><div data-i18n="k71" class="an-lbl">Working memory · your RAM</div><div class="an-slots" id="an-slots"><i></i><i></i><i></i></div><div class="an-load"><span data-i18n="k72">Held in mind</span><div class="an-bar"><b id="an-bar"></b></div><span id="an-n">0</span></div></div>
+    <div data-i18n="k73" class="an-arrow" aria-hidden="true">↓ write</div>
+    <div class="an-zone"><div data-i18n="k74" class="an-lbl">Paper</div><div class="paper" id="an-paper" style="justify-content:center"><div class="cell"></div><div class="cell"></div><div class="cell"></div></div></div>
+    <div class="an-cap" id="an-cap" aria-live="polite"></div>
+    <div class="row" style="justify-content:space-between"><span class="note" id="an-step"></span><button type="button" class="btn sm" id="an-play" style="flex:0 0 auto">⏸ Pause</button></div>
+  </div>
+  <div class="try">
+    <div data-i18n="k75" class="eyebrow">Try it · slow-motion replay</div>
+    <div class="stage calm" style="min-height:96px"><div class="q" id="fs-q">68 × 9</div><div class="msg soft" id="fs-m">Watch it at full speed first.</div></div>
+    <button data-i18n="k76" class="btn sm" id="fs-go">▶ Full speed</button>
+    <div class="row" style="justify-content:space-between"><div id="w-sum" style="font:600 22px var(--f-m);flex:1">68 × 9</div><button data-i18n="k77" class="btn sm" id="w-new" style="flex:0 0 auto">↻ New sum</button></div>
+    <div class="grid2"><div class="lane rt" id="w-lR"><div data-i18n="k78" class="k">1 · Retrieve</div><div class="v" id="w-r">–</div></div><div class="lane rn" id="w-lH"><div data-i18n="k79" class="k">2 · Retain in mind</div><div class="v" id="w-h">–</div></div></div>
+    <div class="lane wr" id="w-lW"><div data-i18n="k80" class="k" style="color:var(--muted)">3 · Write down</div><div class="paper" id="w-paper"></div></div>
+    <div id="w-log"></div><div class="note" id="w-note"></div>
+    <div class="grid2"><button data-i18n="k81" class="btn" id="w-prev">← Step back</button><button class="btn primary" id="w-next">Next step →</button></div>
+  </div>
+  <p data-i18n="k82">A slower student uses the same facts, but loses time between them: the carry fades, they re-check a result they already knew, lose their place, pause before writing, or freeze on an easy fact.</p>
+  <div class="try">
+    <div data-i18n="k83" class="eyebrow">Try it · same pieces, different gaps</div>
+    <div id="tl"></div>
+    <button class="btn primary block" id="tl-go">Show the gaps</button>
+    <p class="fb" id="tl-fb" aria-live="polite"></p>
+    <p data-i18n="k84" class="note">An illustration. Measure your own gap below.</p>
+  </div>
+  <p data-i18n="k85">This gives a simple measure, the <b>memory gap</b>: the time a sum takes, minus the time its basic facts take. Smart students have a small gap. Training shrinks yours.</p>
+  <div class="try">
+    <div data-i18n="k86" class="eyebrow">Try it · your memory gap</div>
+    <p data-i18n="k87" class="lead">Solve one sum calmly. We compare your time with the time its basic facts take you.</p>
+    <div id="gp" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+
+  <button type="button" class="btn primary block" data-next data-i18n="n28">Next: problem vs goal →</button>
+  </div>
+  </div>
+  <div class="lp" data-page="3" hidden>
+  <h2 data-i18n="n40"><span>3</span>Problem vs goal</h2>
+  <p data-i18n="n41">You might be thinking: this is obvious, I already knew it. If it’s so simple, why does nobody work on it?</p>
+  <p data-i18n="n42">Because almost nobody trains their RAM. You know the carry problem: keeping a number in mind. But have you ever practised to make that retention stronger? 🤔</p>
+  <p data-i18n="n43" class="pull">Fast calculation is your goal, not your problem. The problem is weak number retention: your mind’s RAM.</p>
+  <p data-i18n="k21">🏃 A runner’s goal is to win the race 🏆. Winning is not his problem. His problem is a body not yet trained to win, and beneath that, fitness to handle tough training. He finds the real problem, accepts it, and fixes that first.</p>
+  <div class="try" id="t-goal">
+    <div data-i18n="k23" class="eyebrow">Try it</div>
+    <p data-i18n="k24"><b>Is slow calculation your problem, or a symptom?</b></p>
+    <div class="choice"><button data-i18n="k25" class="btn" data-pv="0">Problem</button><button data-i18n="k26" class="btn" data-pv="1">Symptom</button></div>
+    <p class="fb" id="pv-fb" aria-live="polite"></p>
+  </div>
+  </div>
+  <div class="lp" data-page="4" hidden>
+  <h2 data-i18n="n50"><span>4</span>Fear and pressure</h2>
+  <p data-i18n="n53">Our actions always follow what our mind trusts and knows. So before solving the fear, pressure and memory problems, it’s important to train our mind to see how pressure and patience produce different results.</p>
+  <p data-i18n="n51">Fear and pressure: this is where smart people win, and what makes the rest of us forget everything.</p>
+  <p data-i18n="n52">You will relate to this. Outside the exam hall you are fast and accurate. Inside, you know what happens: even 2 × 2 can go wrong 😅</p>
+  <p data-i18n="n69">Fear works like a plank. Lay a plank 10 feet long and 4 feet wide on the ground, and anyone walks across it. Put the same plank over a 100-metre drop, and most people wobble. Add a safety net below, and they walk straight again. The plank never changed. Only the fear did.</p>
+  <div class="try">
+    <div data-i18n="k23" class="eyebrow">Try it</div>
+    <svg class="plank fear" id="pk" viewBox="0 0 320 160" role="img" aria-label="A person on a plank over a 100 metre drop, with an optional safety net"><rect x="0" y="62" width="58" height="98" rx="3" fill="var(--surface-2)" stroke="var(--line-2)"/><rect x="262" y="62" width="58" height="98" rx="3" fill="var(--surface-2)" stroke="var(--line-2)"/><rect x="54" y="58" width="212" height="5" rx="2" fill="var(--warn)"/><g id="net"><path d="M62 104 Q160 134 258 104" fill="none" stroke="var(--calm)" stroke-width="2" stroke-dasharray="4 4"/><path d="M80 110 L80 98 M120 120 L120 98 M160 124 L160 98 M200 120 L200 98 M240 110 L240 98" stroke="var(--calm)" stroke-width="1" stroke-dasharray="2 3"/></g><g id="walker" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" fill="none"><circle cx="70" cy="32" r="6" fill="var(--ink)" stroke="none"/><path d="M70 39 L70 50 M70 50 L65 57 M70 50 L75 57 M70 42 L62 47 M70 42 L78 47"/></g><text data-i18n="k37" x="160" y="152" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Inter, sans-serif">100 m drop</text></svg>
+    <button class="btn primary block" id="pk-go">Add a safety net</button>
+    <p class="fb" id="pk-fb" aria-live="polite"></p>
+  </div>
+  <ul class="plain">
+    <li data-i18n="k38"><b>The plank</b> is the calculation. It is the same for every student.</li>
+    <li data-i18n="k39"><b>The drop</b> is exam pressure: the cut-off, the clock ⏰, the race against others.</li>
+    <li data-i18n="k40"><b>The net</b> is trust in your basics: “even if I forget a trick, I can always work it out.”</li>
+  </ul>
+  <p data-i18n="k41">📝 <em>Research explains why fear hurts so much. Anxious thoughts take up working memory, the same space you need to hold numbers mid-sum, and problems with carries suffer most. Toppers walk with a net they never notice, because they have never doubted 7 × 8.</em></p>
+
+  </div>
+  <div class="lp" data-page="5" hidden>
+  <h2 data-i18n="n60"><span>5</span>The solution</h2>
+  <p data-i18n="n61">We have found the two real problems behind slow calculation: <b>holding numbers in mind</b> and <b>handling pressure</b>. In short, RAM: keep the number, then deliver it calmly when it’s needed. Neither is about intelligence, and both can be trained.</p>
+  <p data-i18n="n62" class="pull"><b>Run fast slowly.</b> Practise with patience and calm, without a clock at first. What takes you 5 seconds today can take 2 seconds in a week.</p>
+  <div data-i18n="n65" class="rfs"><p><b>Why “run fast slowly”?</b> Because in the exam we all need patience and a calm, rested mind. So why not practise that too?</p><p>Going fast is easy to practise. Going slow needs patience. We need to build the strength to go slow.</p><p>Don’t believe it? Try sitting on a chair for a few minutes without doing anything. Just sit. You’ll realise how hard it is. Soon you’ll get up and walk around. Why? Because your mind is full of random thoughts that break your peace.</p><p>That is exactly how your peace of mind breaks in the exam.</p><p>So practise with no clock. Go as slowly as you need, and you’ll notice that, slowly, you are running fast.</p><p>Still doubt it? Try this: say the answer to 9 × 8 as slowly as you can, then as fast as you can. Can you change how fast the answer comes? No. It always comes at the same speed. Only a restless mind puts in speed breakers and causes accidents of thought 💥.</p><p class="pull">So let’s build both: a patient mind and a strong RAM.</p></div>
+  <h3 data-i18n="n67" class="plan-h">Your daily plan</h3>
+  <ol data-i18n="n66" class="plain plan"><li><b>Improve RAM, about 10 minutes.</b> Start with “Hold the carry”: keep one number in mind while you work out the next.</li><li><b>Practice in calm mode, no clock.</b> Write each digit as soon as you know it, and hold only the carry. This is how smart students lighten the load on their RAM.</li><li><b>Add the timer only when you get nearly every answer right.</b> Then move up, step by step, to real exam time limits.</li></ol>
+  <p data-i18n="k96" class="note">Tricks? Later, as a bonus. Once your net is strong, a trick practised until it’s automatic is safe on exam day.</p>
+  <p class="note" id="nx-tip"></p>
+  <div class="grid2"><button data-i18n="n64" class="btn mem" id="go-m">Improve your RAM</button><button data-i18n="k98" class="btn primary" id="go-p">Start calm practice</button></div>
+  <details class="limits"><summary data-i18n="k99">What we do not claim</summary>
+    <ul class="plain">
+      <li data-i18n="k100">Basic recall is similar, not identical. The speed check above tests yours.</li>
+      <li data-i18n="k101">Natural calculators may use shortcuts they picked up without noticing.</li>
+      <li data-i18n="k102">Working memory is hard to enlarge. The aim is to use it better.</li>
+      <li data-i18n="k103">Whether the method raises exam scores is still being measured.</li>
+    </ul>
+    <p data-i18n="k104" class="note">Based on research including <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4286364" target="_blank" rel="noopener">Qin et al. 2014</a>, <a href="https://core.ac.uk/download/55753956.pdf" target="_blank" rel="noopener">Imbo et al.</a>, <a href="https://news.uchicago.edu/story/when-2-2-major-anxiety-math-performance-stressful-situations" target="_blank" rel="noopener">Beilock</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/22612437/" target="_blank" rel="noopener">Melby-Lervåg and Hulme 2013</a>.</p>
+  </details>
+
+  </div>
+  <div class="lp-nav"><button type="button" class="btn" id="lp-prev" data-i18n="n90">← Back</button><button type="button" class="btn primary" id="lp-next" data-i18n="n91">Next →</button></div>
+</section>
+
+<!-- PRACTICE -->
+<section id="v-practice" class="panel" aria-label="Practice" hidden>
+  <div>
+    <div data-i18n="k105" class="eyebrow">Calculation trainer</div>
+    <p data-i18n="k106" class="lead">Calm first. Speed follows.</p>
+  </div>
+  <div class="grid2">
+    <div><label data-i18n="k107" class="lb" for="p-a">First number</label><select id="p-a"><option data-i18n="k108" value="1">1 digit</option><option data-i18n="k109" value="2" selected>2 digits</option><option data-i18n="k110" value="3">3 digits</option></select></div>
+    <div><label data-i18n="k111" class="lb" for="p-b">Second number</label><select id="p-b"><option data-i18n="k108" value="1" selected>1 digit</option><option data-i18n="k109" value="2">2 digits</option><option data-i18n="k110" value="3">3 digits</option></select></div>
+    <div><label data-i18n="k112" class="lb" for="p-op">Operation</label><select id="p-op"><option data-i18n="k113" value="+">Addition (+)</option><option data-i18n="k114" value="-">Subtraction (−)</option><option data-i18n="k115" value="x" selected>Multiplication (×)</option><option data-i18n="k116" value="/">Division (÷)</option></select></div>
+    <div><label data-i18n="k117" class="lb" for="p-mode">Mode</label><select id="p-mode"><option data-i18n="k118" value="0" selected>Calm</option><option data-i18n="k119" value="30">Timed · 30s</option><option data-i18n="k120" value="60">Timed · 1 min</option><option data-i18n="k121" value="120">Timed · 2 min</option></select></div>
+    <div style="grid-column:1/-1"><label data-i18n="k122" class="lb" for="p-show">Question shown as</label><select id="p-show"><option data-i18n="k123" value="see" selected>See it · stays on screen</option><option data-i18n="k124" value="flash">Flash it · disappears after 1.5s</option><option data-i18n="k125" value="hear">Hear it · spoken, never shown</option></select></div>
+  </div>
+  <div class="stage calm" id="p-stage">
+    <div class="ring"></div>
+    <div class="toprow">
+      <span id="p-tl">Take your time</span>
+      <button data-i18n="k126" class="btn sm" id="p-rep" hidden>↻ Hear again</button>
+      <div class="clk" id="p-clk" hidden>
+        <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="p-arc" cx="26" cy="26" r="22" fill="none" stroke="var(--calm)" stroke-width="4" stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="0" transform="rotate(-90 26 26)"/></svg>
+        <span id="p-cnum">30</span>
+      </div>
+    </div>
+    <div class="msg" id="p-msg" aria-live="polite"></div>
+    <div class="q hint" id="p-q">Press start</div>
+    <div class="ans" id="p-ans"></div>
+  </div>
+  <div class="pad" id="p-pad"></div>
+  <button class="btn primary block" id="p-go">▶ Start</button>
+  <div class="grid2">
+    <div class="stat"><div class="k" id="p-l1">Solved</div><div class="v" id="p-s1">0</div></div>
+    <div class="stat"><div class="k" id="p-l2">Calm streak</div><div class="v" id="p-s2">0</div></div>
+  </div>
+</section>
+
+<!-- MEMORY -->
+<section id="v-memory" class="panel mem-view" aria-label="Memory" hidden>
+  <div>
+    <div data-i18n="k127" class="eyebrow">RAM builder</div>
+    <p data-i18n="k128" class="lead">Train the part of your mind that holds numbers mid-sum.</p>
+  </div>
+  <div class="grid2">
+    <div style="grid-column:1/-1"><label data-i18n="k129" class="lb" for="m-d">Drill</label><select id="m-d">
+      <option data-i18n="k130" value="smw">See, memorize, write</option>
+      <option data-i18n="k131" value="fl">Flash sequence</option>
+      <option data-i18n="k132" value="tw">Mind twist · type the previous number</option>
+      <option data-i18n="k133" value="ca">Hold the carry · 27 × 8 → 16, 5, 56</option>
+      <option data-i18n="k134" value="smc">See, memorize, calculate</option>
+      <option data-i18n="k135" value="img">Mental paper · read a digit from the image</option>
+    </select></div>
+    <div><label data-i18n="k136" class="lb" for="m-g">Digits</label><select id="m-g"><option data-i18n="k137" value="1">Single</option><option data-i18n="k138" value="2">Double</option><option data-i18n="k139" value="3">Triple</option><option data-i18n="k140" value="4">Mixed</option></select></div>
+    <div><label data-i18n="k141" class="lb" for="m-n">How many</label><select id="m-n"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option></select></div>
+  </div>
+  <div class="stage mem-stage" id="m-stage">
+    <div class="toprow" style="min-height:22px"><span id="m-tl"></span></div>
+    <div class="q hint" id="m-disp">Press start</div>
+    <div class="slots" id="m-slots"></div>
+    <div class="msg" id="m-msg" aria-live="polite" style="margin-top:8px"></div>
+  </div>
+  <div class="pad" id="m-pad"></div>
+  <div class="grid2"><button class="btn mem" id="m-go">▶ Start</button><button data-i18n="k142" class="btn" id="m-reset">↺ Reset</button></div>
+  <div class="grid2">
+    <div class="stat"><div data-i18n="k143" class="k">Perfect rounds</div><div class="v" id="m-s1">0 / 0</div></div>
+    <div class="stat"><div data-i18n="k144" class="k">Memory span</div><div class="v" id="m-s2">5</div></div>
+  </div>
+</section>
+</div>
+
+<script>
+let LANG='en';try{LANG=localStorage.getItem('cme-lang')==='hi'?'hi':'en';}catch(e){}
+const TRD={"Solved": "हल किए", "Correct": "सही", "Calm streak": "लगातार सही", "Avg time": "औसत समय", "Take your time": "आराम से कीजिए", "Timed round": "टाइम वाला राउंड", "Picture it": "मन में देखिए", "Listen": "सुनिए", "Speech is off on this device, so it flashes instead": "इस डिवाइस पर आवाज़ बंद है, इसलिए sum झलक की तरह दिखेगा", "▶ Start again": "▶ फिर शुरू करें", " solved · average ": " हल · औसत ", " of ": " / ", " correct": " सही", "Session ended": "Session खत्म", "■ End": "■ रोकें", "Time up": "समय खत्म", "Press start first": "पहले Start दबाइए", "Enter an answer first": "पहले जवाब लिखिए", "Nice and steady": "बढ़िया, ऐसे ही", "Breathe, try once more": "गहरी साँस लीजिए, एक बार और", ". No rush.": "। कोई जल्दी नहीं।", ". Well paced.": "। अच्छी रफ़्तार।", "Numbers appear together briefly. Write them back in order.": "नंबर थोड़ी देर साथ में दिखेंगे। उन्हें उसी क्रम में लिखिए।", "Numbers flash one at a time. Write them back in order.": "नंबर एक-एक करके झलकेंगे। उन्हें उसी क्रम में लिखिए।", "Each new number appears; type the one before it.": "हर नया नंबर दिखेगा; उससे पहले वाला नंबर लिखिए।", "See a sum briefly. Write tens product, carry, units product.": "Sum थोड़ी देर दिखेगा। दहाई का गुणा, carry, फिर इकाई का गुणा लिखिए।", "See a sum briefly. Solve it from memory.": "Sum थोड़ी देर दिखेगा। उसे याद से हल कीजिए।", "A long number appears, then fades. Read one digit back from your mental image.": "एक लंबा नंबर दिखेगा, फिर गायब होगा। मन की तस्वीर से एक अंक पढ़िए।", "Write them back in order. Tap any box to fill it.": "उसी क्रम में लिखिए। भरने के लिए किसी भी बॉक्स पर टैप कीजिए।", "✓ Check": "✓ जाँचें", "Watch closely": "ध्यान से देखिए", "Tens product, carry, units product": "दहाई का गुणा, carry, इकाई का गुणा", "Solve it from the image in your mind": "मन की तस्वीर से हल कीजिए", "Memorize this number": "यह नंबर याद रखिए", "Next number →": "अगला नंबर →", "Perfect recall. Calm and steady.": "सब सही याद रहा। शांत और पक्का।", " right. Correct values shown under each slot.": " सही। सही जवाब हर बॉक्स के नीचे है।", " Span up to ": " Span बढ़कर ", " Easing to ": " Span घटकर ", "↻ Next round": "↻ अगला राउंड", "Box ": "बॉक्स ", " is empty. Fill it, then check.": " खाली है। उसे भरिए, फिर जाँचिए।", "Type the previous number first": "पहले पिछला नंबर लिखिए", "Right": "सही", "It was ": "सही जवाब: ", "Type the previous number": "पिछला नंबर लिखिए", "✓ Submit": "✓ भेजें", "Press start": "Start दबाइए", "Round cleared. Pick a drill and start again.": "राउंड साफ़। Drill चुनिए और फिर शुरू कीजिए।", "▶ Start": "▶ शुरू करें", "Just watch for now": "अभी सिर्फ़ देखिए", "<button class=\"key act\" data-k=\"next\" aria-label=\"Next box\" style=\"font-size:15px\">Next →</button>": "<button class=\"key act\" data-k=\"next\" aria-label=\"अगला बॉक्स\" style=\"font-size:15px\">अगला →</button>", "Write ": "लिखो ", "Hold ": "याद रखो ", "Nothing to carry": "कोई carry नहीं", "Retrieve": "निकालो", "Retain": "याद रखो", "Write": "लिखो", "\" style=\"min-height:0\"><span>Step ": "\" style=\"min-height:0\"><span>चरण ", "<div class=\"note\">Tap next step. Work right to left.</div>": "<div class=\"note\">अगला step दबाइए। दाएँ से बाएँ चलिए।</div>", "Done: ": "हो गया: ", ". Your mind never held more than one number.": "। दिमाग़ ने कभी एक से ज़्यादा नंबर नहीं रखा।", "In mind right now: just ": "अभी दिमाग़ में सिर्फ़: ", "Next step →": "अगला step →", "↻ Replay": "↻ फिर से देखें", "Don’t think of the answer.": "इसका जवाब मत सोचिए।", "Did the answer appear in your mind anyway?": "क्या जवाब फिर भी दिमाग़ में आ गया?", "Exactly. 56 arrived on its own, and you couldn’t slow it down or speed it up. That’s memory retrieval, and it works at about the same speed in every student.": "बिल्कुल। 56 अपने आप आ गया, और आप उसे धीमा या तेज़ नहीं कर सके। यही memory से जवाब निकालना है, और यह लगभग हर student में एक ही speed से होता है।", "Most people find 56 appears anyway. Try it with 6 × 7: the answer comes whether you want it or not.": "ज़्यादातर लोगों के दिमाग़ में 56 फिर भी आ जाता है। 6 × 7 के साथ करके देखिए: जवाब आपके चाहे बिना भी आ जाता है।", "Ready?": "तैयार?", "Watch it at full speed first.": "पहले पूरी speed पर देखिए।", "<button class=\"btn primary block\" id=\"ft-go\">Start · 10 quick facts</button>": "<button class=\"btn primary block\" id=\"ft-go\">शुरू करें · 10 छोटे facts</button>", " of 10</span></div><div class=\"q\">": " / 10</span></div><div class=\"q\">", "</div><div class=\"msg\" id=\"ft-m\"></div></div><div class=\"row\"><input class=\"txt\" id=\"ft-in\" inputmode=\"numeric\" autocomplete=\"off\" aria-label=\"Answer\" placeholder=\"Answer\"><button class=\"btn primary\" id=\"ft-ok\" style=\"flex:0 0 96px\">Check</button></div>": "</div><div class=\"msg\" id=\"ft-m\"></div></div><div class=\"row\"><input class=\"txt\" id=\"ft-in\" inputmode=\"numeric\" autocomplete=\"off\" aria-label=\"जवाब\" placeholder=\"जवाब\"><button class=\"btn primary\" id=\"ft-ok\" style=\"flex:0 0 96px\">जाँचें</button></div>", "Try again": "फिर कोशिश कीजिए", "Your basic speed check suggests starting with 1 digit × 1 digit. Practice is set up for that.": "आपके speed check के हिसाब से 1 अंक × 1 अंक से शुरू करना ठीक रहेगा। Practice उसी के लिए तैयार है।", "<div class=\"stat\"><div class=\"k\">Your typical time per fact</div><div class=\"v\">": "<div class=\"stat\"><div class=\"k\">हर fact में आपका आम समय</div><div class=\"v\">", "Some facts took longer than 2 seconds or needed a second try. That’s common, and it’s the first thing to make instant. Starting with 1 digit × 1 digit in calm mode strengthens it quickly.": "कुछ facts में 2 सेकंड से ज़्यादा लगे या दूसरी बार कोशिश करनी पड़ी। ऐसा अक्सर होता है, और सबसे पहले इन्हें ही तुरंत याद आने लायक बनाना है। शांत मोड में 1 अंक × 1 अंक से शुरू करने पर यह जल्दी मज़बूत होता है।", "This is your processor speed, and fast students answer these in about the same time. So your processor isn’t the problem. Keep reading: part 4 shows what is.": "यही आपके processor की speed है, और तेज़ students भी इनका जवाब लगभग इतने ही समय में देते हैं। तो आपका processor समस्या नहीं है। आगे पढ़िए: हिस्सा 4 बताता है कि असली समस्या क्या है।", "</p><button class=\"btn block\" id=\"ft-again\">↻ Try again</button>": "</p><button class=\"btn block\" id=\"ft-again\">↻ फिर से</button>", "<button class=\"btn primary block\" id=\"gp-go\">Time one sum</button>": "<button class=\"btn primary block\" id=\"gp-go\">एक sum का समय नापें</button>", "<p class=\"note\">Using your basic speed: ": "<p class=\"note\">आपकी basic speed से: ", " per fact.</p>": " हर fact।</p>", "<p class=\"note\">Do the basic speed check above for an exact result. Until then this assumes 1.5s per fact.</p>": "<p class=\"note\">सही नतीजे के लिए ऊपर वाला basic speed check कीजिए। तब तक हर fact के लिए 1.5 सेकंड माना गया है।</p>", "</div><div class=\"msg\" id=\"gp-m\"></div></div><div class=\"row\"><input class=\"txt\" id=\"gp-in\" inputmode=\"numeric\" autocomplete=\"off\" aria-label=\"Answer\" placeholder=\"Answer\"><button class=\"btn primary\" id=\"gp-ok\" style=\"flex:0 0 96px\">Check</button></div>": "</div><div class=\"msg\" id=\"gp-m\"></div></div><div class=\"row\"><input class=\"txt\" id=\"gp-in\" inputmode=\"numeric\" autocomplete=\"off\" aria-label=\"जवाब\" placeholder=\"जवाब\"><button class=\"btn primary\" id=\"gp-ok\" style=\"flex:0 0 96px\">जाँचें</button></div>", "Not quite. Take a breath and try again.": "थोड़ा सा चूक गए। साँस लीजिए और फिर कोशिश कीजिए।", "<div class=\"bars\"><div class=\"bar\"><span>Facts only</span><i style=\"width:": "<div class=\"bars\"><div class=\"bar\"><span>सिर्फ़ facts</span><i style=\"width:", "</b></div><div class=\"bar\"><span>Your time</span><i style=\"width:": "</b></div><div class=\"bar\"><span>आपका समय</span><i style=\"width:", "<div class=\"stat\"><div class=\"k\">Your memory gap</div><div class=\"v\">": "<div class=\"stat\"><div class=\"k\">आपका memory gap</div><div class=\"v\">", "Your gap is small: you held the numbers well. The next step is keeping it small under pressure.": "आपका gap छोटा है: आपने नंबर अच्छे से याद रखे। अगला कदम है pressure में भी इसे छोटा रखना।", "</p><div class=\"grid2\"><button class=\"btn mem\" id=\"gp-train\">Close the gap: hold the carry</button><button class=\"btn\" id=\"gp-again\">↻ Try another sum</button></div>": "</p><div class=\"grid2\"><button class=\"btn mem\" id=\"gp-train\">Gap घटाइए: carry याद रखिए</button><button class=\"btn\" id=\"gp-again\">↻ दूसरा sum</button></div>", "<div class=\"tl\"><div><div class=\"who\"><span>Topper</span><span>": "<div class=\"tl\"><div><div class=\"who\"><span>टॉपर</span><span>", "</div></div><div><div class=\"who\"><span>Slower student</span><span id=\"tl-t2\">": "</div></div><div><div class=\"who\"><span>धीमा student</span><span id=\"tl-t2\">", "<div class=\"legend\"><span><i style=\"background:var(--mem)\"></i>Basic fact</span><span><i style=\"background:var(--line-2)\"></i>Write and move on</span><span><i style=\"background:var(--bad)\"></i>Gap</span></div>": "<div class=\"legend\"><span><i style=\"background:var(--mem)\"></i>Basic fact</span><span><i style=\"background:var(--line-2)\"></i>लिखो और आगे बढ़ो</span><span><i style=\"background:var(--bad)\"></i>Gap</span></div>", "Hide the gaps": "Gaps छुपाएँ", "Show the gaps": "Gaps दिखाएँ", "Same four facts at the same speed. The slower student lost ": "वही चार facts, वही speed। धीमे student ने gaps में ", " seconds in the gaps: the carry faded, then a re-check (“was it 54?”), then a freeze. None of that is calculation.": " सेकंड गँवाए: carry भूला, फिर दोबारा जाँच (“54 था क्या?”), फिर अटकना। इनमें से कुछ भी calculation नहीं है।", "Remove the safety net": "सेफ़्टी जाल हटाएँ", "Add a safety net": "सेफ़्टी जाल लगाएँ", "Same plank. Same legs. With a net below, they walk straight across.": "वही तख़्ता, वही पैर। नीचे जाल हो, तो वे सीधे पार कर जाते हैं।", "This plank is easy to walk on the ground. Over a 100 m drop, fear of falling makes them wobble.": "ज़मीन पर इस तख़्ते पर चलना आसान है। 100 मीटर गहरी खाई के ऊपर, गिरने का डर उन्हें लड़खड़ा देता है।", "<div class=\"stage mem-stage\" style=\"min-height:96px\"><div class=\"q hint\" id=\"rt-q\">5 digits · 2 seconds</div><div class=\"msg soft\" id=\"rt-m\"></div></div><button class=\"btn mem block\" id=\"rt-go\">Show me the digits</button>": "<div class=\"stage mem-stage\" style=\"min-height:96px\"><div class=\"q hint\" id=\"rt-q\">5 अंक · 2 सेकंड</div><div class=\"msg soft\" id=\"rt-m\"></div></div><button class=\"btn mem block\" id=\"rt-go\">अंक दिखाइए</button>", "<div class=\"row\"><input class=\"txt\" id=\"rt-in\" inputmode=\"numeric\" maxlength=\"5\" autocomplete=\"off\" aria-label=\"The five digits in order\" placeholder=\"Type them in order\"><button class=\"btn mem\" id=\"rt-ok\" style=\"flex:0 0 96px\">Check</button></div>": "<div class=\"row\"><input class=\"txt\" id=\"rt-in\" inputmode=\"numeric\" maxlength=\"5\" autocomplete=\"off\" aria-label=\"पाँचों अंक क्रम से\" placeholder=\"क्रम से लिखिए\"><button class=\"btn mem\" id=\"rt-ok\" style=\"flex:0 0 96px\">जाँचें</button></div>", "Type all 5 digits first": "पहले पाँचों अंक लिखिए", "<div class=\"stat\"><div class=\"k\">You held</div><div class=\"v\">": "<div class=\"stat\"><div class=\"k\">आपने याद रखे</div><div class=\"v\">", " of 5</div></div><p class=\"note\">The digits were ": " / 5</div></div><p class=\"note\">अंक थे ", "Your RAM held all five while doing nothing else. A real sum asks for more: holding numbers <b>while</b> recalling facts and writing. That is the part worth training.": "आपकी RAM ने पाँचों याद रखे, जब आप और कुछ नहीं कर रहे थे। असली sum में इससे ज़्यादा चाहिए: facts याद करते और लिखते <b>हुए</b> नंबर याद रखना। इसी की practice करनी है।", "In 68 × 9 your mind has to hold numbers like these <b>while</b> also recalling facts and writing. If even five quiet digits slip, that is where your time goes in the exam. The good news: this is the most trainable part.": "68 × 9 में आपके दिमाग़ को ऐसे नंबर याद रखने होते हैं, <b>साथ ही</b> facts याद करने और लिखने भी होते हैं। अगर शांत बैठे पाँच अंक भी फिसल जाएँ, तो exam में आपका समय यहीं जाता है। अच्छी बात: इसकी practice सबसे आसानी से होती है।", "</p><div class=\"grid2\"><button class=\"btn mem\" id=\"rt-train\">Train your RAM</button><button class=\"btn\" id=\"rt-again\">↻ Try again</button></div>": "</p><div class=\"grid2\"><button class=\"btn mem\" id=\"rt-train\">RAM की practice</button><button class=\"btn\" id=\"rt-again\">↻ फिर से</button></div>", "Fetch the fact 8 × 9 = 72.": "Fact निकालो: 8 × 9 = 72।", "Store 72 in mind.": "72 दिमाग़ में रखो।", "Fetch 6 × 9 = 54, while still holding 72.": "72 याद रखते हुए 6 × 9 = 54 निकालो।", "Store 54. Two numbers now compete for space, and 72 starts to fade.": "54 भी रखो। अब दो नंबर जगह के लिए लड़ रहे हैं, और 72 धुँधला होने लगता है।", "Go back for 72.": "72 के लिए वापस जाओ।", "Split 72 into 7 and 2. Three numbers held at once.": "72 को 7 और 2 में बाँटो। एक साथ तीन नंबर दिमाग़ में।", "Fetch 54.": "54 निकालो।", "Fetch 4 + 7 = 11, so 54 + 7 = 61.": "4 + 7 = 11 निकालो, तो 54 + 7 = 61।", "Go back for the 2 you were holding.": "जो 2 याद रखा था, उसके लिए वापस जाओ।", "Write 612, all at the end. Up to 3 numbers were held in mind.": "612 लिखो, सब आख़िर में। दिमाग़ में 3 नंबर तक रखने पड़े।", "Write 2 at once. Hold only the carry, 7.": "2 तुरंत लिखो। सिर्फ़ carry, 7, याद रखो।", "Fetch 6 × 9 = 54.": "6 × 9 = 54 निकालो।", "4 + 7 = 11: write 1, hold 1.": "4 + 7 = 11: 1 लिखो, 1 याद रखो।", "5 + 1 = 6: write 6. Done in 5 steps, never more than 2 numbers held.": "5 + 1 = 6: 6 लिखो। 5 steps में पूरा, दिमाग़ में कभी 2 से ज़्यादा नंबर नहीं।", "Step ": "चरण ", "⏸ Pause": "⏸ रोकें", "▶ Play": "▶ चलाएँ", "The eye sees 87 × 9.": "आँख 87 × 9 देखती है।", "The mind reads the first part: 7 × 9.": "दिमाग़ पहला हिस्सा पढ़ता है: 7 × 9।", "It goes to memory: what is 7 × 9?": "वह memory के पास जाता है: 7 × 9 कितना?", "Memory sends back 63. No calculation, just a fetch.": "Memory 63 वापस भेजती है। कोई calculation नहीं, बस निकालना।", "The hand writes 3. The mind keeps only 6.": "हाथ 3 लिखता है। दिमाग़ सिर्फ़ 6 रखता है।", "Still holding 6, the mind reads 8 × 9.": "6 याद रखते हुए, दिमाग़ 8 × 9 पढ़ता है।", "Back to memory: 8 × 9?": "फिर memory के पास: 8 × 9?", "Memory sends back 72.": "Memory 72 वापस भेजती है।", "Add the held 6: memory knows 2 + 6 = 8.": "याद रखा 6 जोड़ो: memory जानती है 2 + 6 = 8।", "So 72 + 6 = 78.": "तो 72 + 6 = 78।", "The hand writes 78. Answer: 783. The mind never held more than two things.": "हाथ 78 लिखता है। जवाब: 783। दिमाग़ ने कभी दो से ज़्यादा चीज़ें नहीं रखीं।", "Not quite. Slowness is what you notice, like the fever. Something underneath causes it.": "पूरी तरह नहीं। धीमापन वह है जो दिखता है, बुखार की तरह। इसकी वजह कुछ और है।", "Exactly. Slowness is the fever. The causes underneath are what we fix.": "बिल्कुल। धीमापन बुखार है। हम उसके नीचे की वजहों को ठीक करते हैं।", "Most students actually use approach 2: mock test after mock test at full pressure. It feels free, but it costs time, energy and confidence.": "असल में ज़्यादातर students तरीका 2 अपनाते हैं: पूरे pressure में एक के बाद एक mock test। लगता है कुछ नहीं जा रहा, पर समय, ताक़त और भरोसा जाता है।", "Right. Mock test after mock test at full pressure is approach 2. It feels free, but it costs time, energy and confidence, sometimes years. This app takes approach 1.": "सही। पूरे pressure में एक के बाद एक mock test, यही तरीका 2 है। लगता है कुछ नहीं जा रहा, पर समय, ताक़त और भरोसा जाता है, कभी-कभी सालों तक। यह app तरीका 1 अपनाता है।", "That’s how it looks from outside. Now step through it slowly: every step is a fact you already know.": "बाहर से ऐसा दिखता है। अब धीरे-धीरे हर step देखिए: हर step ऐसा fact है जो आप पहले से जानते हैं।"};
+const TRS={"k0": "Calculation Made Easy", "k1": "धीरे चलो, तेज़ बनो", "k2": "सीखें", "k3": "Memory", "k4": "Practice", "k5": "तरीका · लगभग 8 मिनट", "k6": "टॉपर बिना tricks के तेज़ calculation कैसे करते हैं", "k7": "अपने आस-पास किसी ऐसे student के बारे में सोचिए जो calculation में तेज़ है और कोई trick इस्तेमाल नहीं करता। उससे पूछिए कि वह यह कैसे करता है। वह आपको सिखा नहीं पाएगा, और आप देख भी नहीं पाएँगे। वह कुछ छुपा नहीं रहा। उसे खुद नहीं पता।", "k8": "क्यों? क्योंकि जवाब इतना आसान है कि लगभग सबने उसे नज़रअंदाज़ कर दिया है।", "k9": "हम मान लेते हैं कि तेज़ students का processor तेज़ होता है, जैसे अच्छे CPU वाला फ़ोन। ज़्यादातर का ऐसा नहीं होता। राज़ यह है: उनकी सबसे मज़बूत चीज़ basic calculation है, आमतौर पर 10 या 12 तक के पहाड़े, और उसमें आप भी उतने ही मज़बूत हैं।", "k10": "फ़र्क RAM में है, यानी उनकी memory में।", "k11": "आपके पास भी लगभग वैसी ही RAM है। बस वे उसे बेहतर इस्तेमाल करते हैं, क्योंकि वे <b>धीरे चलकर तेज़ बनना</b> जानते हैं: शांत, धीरज के साथ और एक लय में, ताकि नंबर ज़रूरत पड़ने तक दिमाग़ में टिके रहें। आप दोनों की क़ाबिलियत एक जैसी है; बस आप उसे उसी तरह इस्तेमाल नहीं कर रहे।", "k12": "आगे निकलने के लिए ज़्यादातर students tricks का रास्ता पकड़ते हैं। Trick बुखार की दवा जैसी है: तुरंत आराम, पर पक्का इलाज नहीं। बुखार का पक्का इलाज है सेहतमंद ज़िंदगी। किसी ऐसे इंसान से पूछिए जिसे कम ही बुखार होता है कि ऐसा क्यों, वह बता नहीं पाएगा। जवाब इतना आसान और साफ़ है कि सब उसे नज़रअंदाज़ कर देते हैं। तेज़ calculation भी ऐसा ही है।", "k13": "पाँच हिस्से", "k14": "<em>1</em>समस्या या लक्ष्य", "k15": "<em>2</em>डर और दिमाग़", "k16": "<em>3</em>दिमाग़ calculation कैसे करता है", "k17": "<em>4</em>तेज़ लोग calculation कैसे करते हैं", "k18": "<em>5</em>हल", "k19": "<span>1</span>समस्या या लक्ष्य", "k20": "किसी भी समस्या को हल करने की शुरुआत उसे सही पहचानने से होती है। बुखार होने पर डॉक्टर सिर्फ़ तापमान नहीं, उसकी वजह का इलाज करता है। बुखार वह है जो दिखता है; वजह असली समस्या है।", "k21": "🏃 एक runner का लक्ष्य रेस जीतना है 🏆। जीतना उसकी समस्या नहीं है। उसकी समस्या है ऐसा शरीर जो अभी जीतने के लिए तैयार नहीं, और उसके भी नीचे, कड़ी training झेलने की ताक़त। वह असली समस्या पहचानता है, उसे मानता है, और पहले उसे ठीक करता है।", "k22": "तेज़ calculation आपका लक्ष्य है, आपकी समस्या नहीं।", "k23": "करके देखें", "k24": "<b>धीमी calculation आपकी समस्या है, या उसका लक्षण?</b>", "k25": "समस्या", "k26": "लक्षण", "k27": "धीमी calculation बुखार है। चलिए डॉक्टर की तरह उसके नीचे छुपी दो असली समस्याएँ ढूँढते हैं।", "k28": "<span>2</span>डर और दिमाग़", "k29": "RAM को खोलने से पहले, एक चीज़ है जो उसे रोकती है: डर। Calculation करना आप पहले से जानते हैं; टूटता है pressure सँभालने का तरीका। यहीं पर तेज़ लोग भी जीतते हैं।", "k30": "गाड़ी चलाना सीखने के दिन याद कीजिए। आप गाड़ी चला लेते हैं, पर भीड़ वाली सड़क से डर लगता है। आगे बढ़ने के दो तरीके हैं:", "k31": "<b>तरीका 1:</b> पहले खाली सड़कों पर चलाइए, और जैसे-जैसे भरोसा बढ़े, ट्रैफ़िक में जाइए।", "k32": "<b>तरीका 2:</b> बार-बार भारी ट्रैफ़िक में जाइए, टकराइए और फिर लौटिए, जब तक सँभल न जाएँ।", "k33": "<b>ज़्यादातर students calculation की तैयारी किस तरीके से करते हैं?</b>", "k34": "तरीका 1", "k35": "तरीका 2", "k36": "डर एक तख़्ते जैसा है। ज़मीन पर रखे 10 फ़ुट लंबे और 4 फ़ुट चौड़े तख़्ते पर कोई भी चल लेता है। वही तख़्ता 100 मीटर गहरी खाई के ऊपर हो, तो ज़्यादातर लोग लड़खड़ा जाते हैं। नीचे सेफ़्टी जाल लगा दीजिए, तो वे फिर सीधे चल लेते हैं। तख़्ता नहीं बदला। सिर्फ़ डर बदला।", "k37": "100 मीटर गहरी खाई", "k38": "<b>तख़्ता</b> calculation है। यह हर student के लिए एक जैसा है।", "k39": "<b>खाई</b> exam का pressure है: cut-off, घड़ी ⏰, दूसरों से रेस।", "k40": "<b>जाल</b> आपके basics पर भरोसा है: “अगर trick भूल भी जाऊँ, तो भी मैं हल निकाल लूँगा।”", "k41": "📝 <em>रिसर्च बताती है कि डर इतना नुक़सान क्यों करता है। घबराहट वाले विचार working memory की वही जगह घेर लेते हैं जो sum के बीच नंबर याद रखने के लिए चाहिए, और carry वाले सवाल सबसे ज़्यादा बिगड़ते हैं। टॉपर ऐसे जाल के साथ चलते हैं जो उन्हें दिखता भी नहीं, क्योंकि उन्हें 7 × 8 पर कभी शक नहीं हुआ।</em>", "k42": "<span>3</span>दिमाग़ calculation कैसे करता है", "k43": "दो फ़ोन में एक जैसा processor हो सकता है। फिर भी ज़्यादा RAM वाला फ़ोन तेज़ लगता है, क्योंकि वह ज़्यादा चीज़ें तैयार रखता है।", "k44": "<div class=\"phone\"><span class=\"chip\">Processor · एक जैसा</span><span class=\"ram\">4 GB RAM</span><div class=\"apps\"><i></i><i></i><i></i><i class=\"off\"></i><i class=\"off\"></i><i class=\"off\"></i><i class=\"off\"></i><i class=\"off\"></i></div><span class=\"note\">बार-बार apps reload करता है</span></div><div class=\"phone\"><span class=\"chip\">Processor · एक जैसा</span><span class=\"ram\">12 GB RAM</span><div class=\"apps\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class=\"note\">apps तैयार रखता है</span></div>", "k45": "खुद से पूछिए 5 × 3 कितना है। आपने तुरंत जवाब दिया, पर आपने 5 + 5 + 5 नहीं जोड़ा। आपके दिमाग़ ने याद रखा हुआ जवाब निकाल लिया। छोटे facts calculate नहीं होते; वे memory से निकाले जाते हैं।", "k46": "इसका जवाब मत सोचिए", "k47": "फिर भी आ गया", "k48": "मैंने नहीं सोचा", "k49": "दिमाग़ इस क्रम में काम करता है: पहले memory में ढूँढता है। जवाब वहाँ हो, तो निकाल लेता है। न हो, तो sum को छोटे हिस्सों में तोड़कर calculate करता है: एक अंक वाले facts और carry। 68 × 9 बस ऐसे चार हिस्से हैं: 8 × 9, 6 × 9, 4 + 7 और 5 + 1।", "k50": "देखिए · दिमाग़ के अंदर, 87 × 9", "k51": "आँख क्या देखती है", "k52": "RAM", "k53": "memory", "k54": "कागज़", "k55": "इन basic हिस्सों के लिए ज़्यादातर students का processor एक जैसा है। अपना जाँचिए।", "k56": "करके देखें · आपकी basic speed", "k57": "10 basic facts के जवाब आराम से दीजिए। स्क्रीन पर घड़ी नहीं है, पर हर जवाब का समय नापा जाता है।", "k58": "तो अगर सबको facts और तरीका पता है, तो कुछ students 68 × 9 पर अटक क्यों जाते हैं? यही दूसरी छुपी समस्या है।", "k59": "<span>4</span>तेज़ लोग calculation कैसे करते हैं", "k60": "किसी तेज़ student से और खुद से 8 × 9, 6 × 9 या 54 + 7 पूछिए, दोनों एक ही speed से जवाब देंगे। 68 × 9 पूछिए, तो वह 612 बोल देगा जबकि आप अभी लगे होंगे। Sum को धीमा कीजिए, तो हर step दिखने लगता है। यह लंबा तरीका है, पूरा दिमाग़ में:", "k61": "<table class=\"steps\"> <thead><tr><th>Step</th><th>दिमाग़ क्या करता है</th><th>किस्म</th></tr></thead> <tbody> <tr><td>1</td><td>8 × 9 = 72</td><td><span class=\"tag fact\">Fact</span></td></tr> <tr><td>2</td><td>72 दिमाग़ में रखो</td><td><span class=\"tag memo\">Memory</span></td></tr> <tr><td>3</td><td>6 × 9 = 54</td><td><span class=\"tag fact\">Fact</span></td></tr> <tr><td>4</td><td>54 दिमाग़ में रखो</td><td><span class=\"tag memo\">Memory</span></td></tr> <tr><td>5</td><td>step 1 का जवाब वापस लाओ</td><td><span class=\"tag memo\">Memory</span></td></tr> <tr><td>6</td><td>72 में से 7 लो</td><td><span class=\"tag memo\">Memory</span></td></tr> <tr><td>7</td><td>step 3 का जवाब, 54, वापस लाओ</td><td><span class=\"tag memo\">Memory</span></td></tr> <tr><td>8</td><td>54 + 7 = 61</td><td><span class=\"tag fact\">Fact</span></td></tr> <tr><td>9</td><td>बचा हुआ 2 वापस लाओ</td><td><span class=\"tag memo\">Memory</span></td></tr> <tr><td>10</td><td>612 लिखो</td><td><span class=\"tag\">लिखना</span></td></tr> </tbody></table>", "k62": "10 में से सिर्फ़ 3 steps calculation हैं। रेस memory वाले steps पर जीती जाती है।", "k63": "तो नंबर याद रखने में आपकी RAM कितनी अच्छी है? दस सेकंड में पता कीजिए।", "k64": "करके देखें · अपनी RAM जाँचिए", "k65": "तेज़ students इस लंबे तरीके को छोटा कर लेते हैं, अक्सर बिना ध्यान दिए। जैसे ही कोई अंक पक्का होता है, वे उसे लिख देते हैं, ताकि दिमाग़ में सिर्फ़ carry रहे। दिमाग़ और हाथ एक लय में चलते हैं: निकालो, लिखो, याद रखो।", "k66": "देखिए · 68 × 9 में memory का काम", "k67": "लंबा तरीका", "k68": "स्मार्ट तरीका", "k69": "पक्की memory · याद रखे facts", "k70": "↓ निकालो", "k71": "Working memory · आपकी RAM", "k72": "दिमाग़ में रखे", "k73": "↓ लिखो", "k74": "कागज़", "k75": "करके देखें · slow-motion replay", "k76": "▶ पूरी speed", "k77": "↻ नया sum", "k78": "1 · निकालो", "k79": "2 · दिमाग़ में रखो", "k80": "3 · लिखो", "k81": "← पीछे", "k82": "धीमा student भी वही facts इस्तेमाल करता है, पर उनके बीच समय गँवाता है: carry भूल जाता है, पहले से पता जवाब दोबारा जाँचता है, जगह भूल जाता है, लिखने से पहले रुकता है, या आसान fact पर अटक जाता है।", "k83": "करके देखें · वही हिस्से, अलग gaps", "k84": "यह एक उदाहरण है। अपना gap नीचे नापिए।", "k85": "इससे एक आसान पैमाना मिलता है, <b>memory gap</b>: sum में लगा समय, उसमें से उसके basic facts का समय घटाकर। तेज़ students का gap छोटा होता है। Practice से आपका gap घटता है।", "k86": "करके देखें · आपका memory gap", "k87": "एक sum आराम से हल कीजिए। हम आपके समय की तुलना उसके basic facts में लगने वाले समय से करेंगे।", "k88": "<span>5</span>हल", "k89": "हमें धीमी calculation के पीछे की दो असली समस्याएँ मिल गईं: <b>नंबर दिमाग़ में रखना</b> और <b>pressure सँभालना</b>। दोनों का अक़्ल से कोई लेना-देना नहीं, और दोनों की practice हो सकती है। हल दो तरीकों पर टिका है:", "k90": "<b>धीरे चलो, तेज़ बनो।</b> धीरज और शांति से practice कीजिए, शुरू में बिना घड़ी के। जो आज 5 सेकंड लेता है, वह एक हफ़्ते में 2 सेकंड ले सकता है।", "k91": "<b>पत्थर तोड़ने का तरीका।</b> माहिर पत्थर तोड़ने वाला एक कमज़ोर जगह पर तब तक चोट करता है जब तक दरार न आ जाए। सब कुछ ज़्यादा ज़ोर से practice मत कीजिए; ठीक कमज़ोर जगह पर चोट कीजिए: नंबर दिमाग़ में रखना।", "k92": "Speed = मज़बूत basics + शांत दिमाग़ + दिमाग़ और हाथ की लय।", "k93": "<div class=\"loop good\"><div class=\"eyebrow\">जाल वाला चक्र</div><span>मज़बूत basics</span><i>↓</i><span>शांत दिमाग़</span><i>↓</i><span>Working memory खाली रहती है</span><i>↓</i><span>अच्छी लय, तेज़ जवाब</span><small>↺ भरोसा बढ़ता है, चक्र दोहराता है</small></div> <div class=\"loop bad\"><div class=\"eyebrow\">गिरने वाला चक्र</div><span>कमज़ोर basics</span><i>↓</i><span>गिरने का डर</span><i>↓</i><span>चिंता working memory भर देती है</span><i>↓</i><span>2 × 6 पर भी अटकना</span><small>↺ डर बढ़ता है, चक्र दोहराता है</small></div>", "k94": "हर चक्र खुद को बढ़ाता है। Students के बीच का फ़र्क टैलेंट जैसा दिखता है, पर असल में यह आदत है, और आदतें बदलती हैं। अपना जाल इस क्रम में बनाइए:", "k95": "<div><em>1</em><span><b>देखो।</b> Sum स्क्रीन पर रहता है। निकालो, लिखो, याद रखो की लय बनाइए।</span></div><div><em>2</em><span><b>झलक।</b> Sum गायब हो जाता है। दिमाग़ में बनी तस्वीर से हल कीजिए।</span></div><div><em>3</em><span><b>सुनो।</b> Sum बोला जाता है, दिखाया नहीं जाता।</span></div><div><em>4</em><span><b>टाइम के साथ।</b> घड़ी तभी लगाइए जब शांति से करना आसान लगे, असली sectional time तक।</span></div>", "k96": "Tricks? बाद में, बोनस की तरह। जब आपका जाल मज़बूत हो जाए, तो इतनी practice की हुई trick कि अपने आप चले, exam में सुरक्षित है।", "k97": "पहले RAM की practice", "k98": "शांत practice शुरू करें", "k99": "हम क्या दावा नहीं करते", "k100": "Basic facts याद आने की speed मिलती-जुलती है, बिल्कुल एक जैसी नहीं। ऊपर वाला speed check आपकी speed जाँचता है।", "k101": "तेज़ calculation करने वाले शायद ऐसे shortcuts इस्तेमाल करते हों जो उन्होंने अनजाने में सीख लिए।", "k102": "Working memory को बड़ा करना मुश्किल है। मक़सद उसे बेहतर इस्तेमाल करना है।", "k103": "यह तरीका exam के नंबर बढ़ाता है या नहीं, यह अभी नापा जा रहा है।", "k104": "इन रिसर्च पर आधारित: <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC4286364\" rel=\"noopener\" target=\"_blank\">Qin et al. 2014</a>, <a href=\"https://core.ac.uk/download/55753956.pdf\" rel=\"noopener\" target=\"_blank\">Imbo et al.</a>, <a href=\"https://news.uchicago.edu/story/when-2-2-major-anxiety-math-performance-stressful-situations\" rel=\"noopener\" target=\"_blank\">Beilock</a> और <a href=\"https://pubmed.ncbi.nlm.nih.gov/22612437/\" rel=\"noopener\" target=\"_blank\">Melby-Lervåg and Hulme 2013</a>।", "k105": "Calculation trainer", "k106": "पहले शांति। Speed अपने आप आएगी।", "k107": "पहला नंबर", "k108": "1 अंक", "k109": "2 अंक", "k110": "3 अंक", "k111": "दूसरा नंबर", "k112": "क्या करना है", "k113": "जोड़ (+)", "k114": "घटाना (−)", "k115": "गुणा (×)", "k116": "भाग (÷)", "k117": "मोड", "k118": "शांत", "k119": "टाइम · 30 सेकंड", "k120": "टाइम · 1 मिनट", "k121": "टाइम · 2 मिनट", "k122": "सवाल कैसे दिखे", "k123": "देखो · स्क्रीन पर रहेगा", "k124": "झलक · 1.5 सेकंड में गायब", "k125": "सुनो · बोला जाएगा, दिखेगा नहीं", "k126": "↻ फिर सुनो", "k127": "RAM builder", "k128": "दिमाग़ के उस हिस्से की practice, जो sum के बीच नंबर याद रखता है।", "k129": "Drill", "k130": "देखो, याद करो, लिखो", "k131": "एक-एक करके झलक", "k132": "Mind twist · पिछला नंबर लिखो", "k133": "Carry याद रखो · 27 × 8 → 16, 5, 56", "k134": "देखो, याद करो, हल करो", "k135": "मन का कागज़ · तस्वीर से अंक पढ़ो", "k136": "अंक", "k137": "एक", "k138": "दो", "k139": "तीन", "k140": "मिला-जुला", "k141": "कितने", "k142": "↺ फिर से", "k143": "पूरे सही राउंड", "k144": "Memory span"};
+Object.assign(TRS,{"n1": "तरीका · 6 छोटे पेज", "n2": "टॉपर बिना tricks के इतनी तेज़ calculation कैसे करते हैं?", "n3": "इससे पहले कि आप कहें “उनका दिमाग़ तेज़ है”, एक हैरान करने वाली बात सुनिए: कई टॉपर्स को 15 से आगे के पहाड़े याद नहीं होते।", "n4": "तो वे यह करते कैसे हैं? किसी ऐसे दोस्त से, जो बिना tricks और बिना 100 तक के पहाड़ों के तेज़ calculation करता है, कहिए कि आपको सिखाए। ज़्यादातर यही कहेंगे: “पता नहीं। बस हो जाता है।”", "n5": "वे समझा नहीं पाते, क्योंकि जवाब इतना आसान और छोटा है कि किसी का ध्यान ही नहीं जाता, उनका खुद का भी नहीं।", "n6": "अगर आप देख सकें कि calculation करते समय टॉपर के दिमाग़ में असल में क्या होता है, तो आप भी उनकी तरह calculation कर पाएँगे, बिना tricks और बिना 100 तक के पहाड़ों के।", "n7": "चलिए शुरू करें →", "n10": "<span>1</span>RAM या processor", "n11": "Amazon या Flipkart पर फ़ोन खरीदते समय आप कैसे तय करते हैं कि कौन-सा तेज़ चलेगा: RAM देखकर या processor देखकर?", "n12": "अगर आपने RAM कहा, तो उसका full form देखिए: Random Access <b>Memory</b>। यानी आप फ़ोन की speed उसकी memory से आँक रहे हैं, processor से नहीं।", "n13": "इस हिसाब से, क्या टॉपर्स tricks और पहाड़े रटने वालों से धीमे होने चाहिए? 🤔 नहीं। टॉपर्स अपनी RAM का बेहतर इस्तेमाल करते हैं। ज़्यादा पहाड़े और tricks रटने से बस याद रखने की चीज़ें बढ़ती हैं। इससे RAM बेहतर काम नहीं करती।", "n14": "फ़ोन की RAM तो बढ़ाई जा सकती है। क्या हम भी टॉपर्स की तरह अपने दिमाग़ की RAM सुधार सकते हैं? हाँ। चलिए देखते हैं कैसे।", "n29": "तेज़ लोग calculation कैसे करते हैं", "n20": "<span>2</span>आपके दिमाग़ की RAM", "n21": "देखिए 87 × 9 करते समय दिमाग़ के अंदर क्या होता है।", "n22": "हर दिमाग़ इस sum को छोटे टुकड़ों में तोड़ता है: 7 × 9, फिर 8 × 9, फिर 72 + 6।", "n23": "अब एक काम कीजिए: ये टुकड़े किसी को भी एक-एक करके दीजिए, सब लगभग एक ही speed से जवाब देंगे 😮 अपनी जाँचिए:", "n24": "तो अगर हर बड़ी calculation छोटी calculations से बनी है, और छोटी calculations सब एक जैसी करते हैं, तो 87 × 9 पर आप टॉपर से पीछे क्यों रह जाते हैं? 🤔", "n25": "हम में से ज़्यादातर की processing एक जैसी है। समस्या RAM है।", "n26": "क्या आपने animation में RAM पहचानी? यह है किसी नंबर को दिमाग़ में रखना और ज़रूरत पड़ने पर इस्तेमाल करना, जैसे 8 × 9 करते समय carry 6 को याद रखना। इसीलिए ज़्यादा RAM वाला फ़ोन तेज़ लगता है: वह चीज़ें तैयार रखता है और ज़रूरत पड़ते ही दे देता है।", "n27": "और जानिए: तेज़ लोग calculation कैसे करते हैं", "n28": "आगे: समस्या या लक्ष्य →", "n40": "<span>3</span>समस्या या लक्ष्य", "n41": "आप सोच रहे होंगे: यह तो साफ़ है, मुझे पहले से पता था। अगर यह इतना आसान है, तो कोई इस पर काम क्यों नहीं करता?", "n42": "क्योंकि लगभग कोई अपनी RAM की practice नहीं करता। Carry वाली दिक्कत आप जानते हैं: नंबर को दिमाग़ में रखना। पर क्या आपने कभी इसे मज़बूत करने की practice की है? 🤔", "n43": "तेज़ calculation आपका लक्ष्य है, समस्या नहीं। समस्या है नंबर याद न रख पाना: आपके दिमाग़ की RAM।", "n50": "<span>4</span>डर और pressure", "n51": "RAM सुधारने से पहले जानना ज़रूरी है कि उस पर असर क्या डालता है। डर और pressure: यहीं तेज़ लोग जीतते हैं, और यही बाकी सबको सब कुछ भुला देता है।", "n52": "आप इससे ज़रूर जुड़ेंगे। Exam hall के बाहर आप तेज़ और सही होते हैं। अंदर क्या होता है, आप जानते हैं: 2 × 2 भी ग़लत हो सकता है 😅", "n53": "हम हमेशा वही करते हैं जिस पर हमारा दिमाग़ भरोसा करता है और जिसे वह जानता है। इसलिए डर, pressure और memory की समस्या हल करने से पहले यह ज़रूरी है कि हम अपने दिमाग़ को सिखाएँ कि pressure और धीरज कैसे अलग-अलग नतीजे देते हैं।", "n64": "अपनी RAM सुधारें", "n60": "<span>5</span>हल", "n61": "हमें धीमी calculation के पीछे की दो असली समस्याएँ मिल गईं: <b>नंबर दिमाग़ में रखना</b> और <b>pressure सँभालना</b>। सीधी बात, RAM: नंबर याद रखो, फिर ज़रूरत पड़ने पर शांति से इस्तेमाल करो। दोनों का अक़्ल से कोई लेना-देना नहीं, और दोनों की practice हो सकती है।", "n62": "<b>धीरे चलो, तेज़ बनो।</b> धीरज और शांति से practice कीजिए, शुरू में बिना घड़ी के। जो आज 5 सेकंड लेता है, वह एक हफ़्ते में 2 सेकंड ले सकता है।", "n63": "इसे कदम-दर-कदम बनाइए:", "n90": "← पीछे", "n91": "आगे →", "k3": "RAM सुधारें"});
+Object.assign(TRS,{"n65": "<p><b>“धीरे चलो, तेज़ बनो” ही क्यों?</b> क्योंकि exam में हम सबको धीरज और शांत दिमाग़ चाहिए। तो क्यों न इसी की practice करें?</p><p>तेज़ चलने की practice आसान है। धीरे चलने के लिए धीरज चाहिए। धीरे चलने की ताक़त हमें बनानी पड़ती है।</p><p>यक़ीन नहीं होता? कुछ मिनट कुर्सी पर बिना कुछ किए बैठकर देखिए। बस बैठिए। आपको पता चलेगा कि यह कितना मुश्किल है। थोड़ी देर में आप उठकर टहलने लगेंगे। क्यों? क्योंकि दिमाग़ में इतने सारे फ़ालतू विचार चलते हैं कि मन की शांति टूट जाती है।</p><p>Exam में भी आपकी शांति ठीक ऐसे ही टूटती है।</p><p>इसलिए बिना घड़ी के practice कीजिए। जितना धीरे चाहें उतना धीरे चलिए, और आप देखेंगे कि धीरे-धीरे आप तेज़ दौड़ने लगे हैं।</p><p>अब भी शक है? यह करके देखिए: 9 × 8 का जवाब जितना धीरे हो सके उतना धीरे बोलिए, फिर जितना तेज़ हो सके उतना तेज़। क्या जवाब के दिमाग़ में आने की speed बदली? नहीं। जवाब हमेशा एक ही speed से आता है। बेचैन दिमाग़ ही speed breaker लगाता है और विचारों का accident करवाता है 💥।</p><p class=\"pull\">तो चलिए दोनों बनाते हैं: धीरज वाला दिमाग़ और मज़बूत RAM।</p>"});
+Object.assign(TRS,{"n68": "68 × 9 जैसे sum को ध्यान से देखिए: इसके 10 में से सिर्फ़ 3 steps calculation हैं। बाकी लगभग सब memory है: नंबर याद रखना और फिर वापस लाना।", "n67": "आपका रोज़ का plan", "n66": "<li><b>Improve RAM, लगभग 10 मिनट।</b> “Carry याद रखो” से शुरू कीजिए: अगला हिस्सा करते हुए एक नंबर दिमाग़ में रखिए।</li><li><b>Practice, शांत मोड में, बिना घड़ी के।</b> हर अंक पता चलते ही लिख दीजिए, और सिर्फ़ carry याद रखिए। तेज़ students ऐसे ही अपनी RAM का बोझ हल्का करते हैं।</li><li><b>Timer तभी लगाइए जब लगभग हर जवाब सही आने लगे।</b> फिर कदम-दर-कदम असली exam की समय-सीमा तक जाइए।</li>"});
+Object.assign(TRS,{"n1": "तरीका · 6 छोटे पन्ने", "n2": "टॉपर बिना tricks के इतना तेज़ हिसाब कैसे लगा लेते हैं?", "n3": "आप कहेंगे, “उनका दिमाग़ ही तेज़ है।” ज़रा रुकिए। कई टॉपर्स को 15 से आगे के पहाड़े भी याद नहीं होते।", "n4": "तो फिर वे करते कैसे हैं? अपने किसी ऐसे दोस्त से पूछिए जो बिना tricks और बिना 100 तक के पहाड़े रटे फटाफट हिसाब लगा लेता है। उससे कहिए कि आपको भी सिखा दे। ज़्यादातर यही जवाब मिलेगा: “पता नहीं यार, बस हो जाता है।”", "n5": "वह समझा नहीं पाता, क्योंकि बात इतनी छोटी और सीधी है कि किसी का ध्यान ही नहीं जाता, उसका ख़ुद का भी नहीं।", "n6": "सोचिए, अगर आप देख पाएँ कि हिसाब लगाते समय टॉपर के दिमाग़ में असल में क्या चल रहा होता है, तो आप भी उन्हीं की तरह हिसाब लगा सकेंगे। न tricks की ज़रूरत, न 100 तक के पहाड़ों की।", "n7": "चलिए, शुरू करते हैं →", "n10": "<span>1</span>RAM या processor?", "n11": "Amazon या Flipkart से फ़ोन लेते समय आप कैसे पहचानते हैं कि कौन-सा फ़ोन तेज़ चलेगा: RAM देखकर या processor देखकर?", "n12": "अगर आपका जवाब RAM है, तो उसका पूरा नाम देखिए: Random Access <b>Memory</b>। यानी आप फ़ोन की रफ़्तार उसकी याददाश्त से नाप रहे हैं, processor से नहीं।", "n13": "तो क्या इस हिसाब से टॉपर्स उन बच्चों से धीमे होने चाहिए जो tricks और पहाड़े रटते हैं? 🤔 बिल्कुल नहीं। टॉपर्स अपनी RAM का इस्तेमाल बेहतर करते हैं। ज़्यादा रटने से बस याद रखने वाली चीज़ों का ढेर बढ़ता है, RAM की चाल नहीं सुधरती।", "n14": "फ़ोन की RAM तो बढ़ाई जा सकती है। क्या टॉपर्स की तरह हम भी अपने दिमाग़ की RAM सुधार सकते हैं? हाँ, बिल्कुल। आइए देखें कैसे।", "k44": "<div class=\"phone\"><span class=\"chip\">Processor · एक जैसा</span><span class=\"ram\">4 GB RAM</span><div class=\"apps\"><i></i><i></i><i></i><i class=\"off\"></i><i class=\"off\"></i><i class=\"off\"></i><i class=\"off\"></i><i class=\"off\"></i></div><span class=\"note\">बार-बार apps दोबारा खोलता है</span></div><div class=\"phone\"><span class=\"chip\">Processor · एक जैसा</span><span class=\"ram\">12 GB RAM</span><div class=\"apps\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class=\"note\">apps तैयार रखता है</span></div>", "n20": "<span>2</span>आपके दिमाग़ की RAM", "n21": "देखिए, 87 × 9 करते वक़्त दिमाग़ के अंदर क्या-क्या होता है।", "n22": "हर दिमाग़ इस सवाल को छोटे-छोटे टुकड़ों में बाँट लेता है: पहले 7 × 9, फिर 8 × 9, फिर 72 + 6।", "n23": "अब एक काम कीजिए: ये टुकड़े किसी को भी एक-एक करके दीजिए। सब लगभग एक ही रफ़्तार से जवाब देंगे 😮 आप भी आज़माइए:", "k23": "ख़ुद करके देखिए", "k56": "ख़ुद करके देखिए · आपकी असली रफ़्तार", "k57": "10 छोटे सवालों के जवाब आराम से दीजिए। स्क्रीन पर घड़ी नहीं है, पर हर जवाब का समय चुपचाप नापा जा रहा है।", "n24": "तो जब हर बड़ा सवाल छोटे सवालों से ही बनता है, और छोटे सवाल सब एक जैसी रफ़्तार से हल करते हैं, तो 87 × 9 पर आप टॉपर से पीछे क्यों रह जाते हैं? 🤔", "n25": "हम सबकी processing लगभग एक जैसी है। असली फ़र्क RAM का है।", "n68": "68 × 9 जैसे सवाल को ग़ौर से देखिए: उसके 10 क़दमों में से सिर्फ़ 3 हिसाब के हैं। बाक़ी लगभग सब याददाश्त का काम है: कोई नंबर याद रखना और फिर ज़रूरत पर वापस लाना।", "n26": "क्या animation में आपको RAM दिखी? किसी नंबर को दिमाग़ में सँभालकर रखना और ज़रूरत पड़ते ही काम में लेना, यही RAM है। जैसे 8 × 9 करते समय हासिल के 6 को याद रखना। ज़्यादा RAM वाला फ़ोन इसीलिए तेज़ लगता है: वह चीज़ें तैयार रखता है और माँगते ही दे देता है।", "n27": "और जानिए: तेज़ लोग हिसाब कैसे लगाते हैं", "n28": "आगे: समस्या या लक्ष्य →", "n29": "तेज़ लोग हिसाब कैसे लगाते हैं", "k45": "ख़ुद से पूछिए, 5 × 3 कितना? आपने झट से बता दिया, पर 5 + 5 + 5 जोड़ा नहीं। आपके दिमाग़ ने याद रखा हुआ जवाब निकाल दिया। छोटे सवाल हल नहीं होते, याद से निकलते हैं।", "k46": "इसका जवाब मत सोचिए", "k47": "फिर भी आ गया", "k48": "मैंने नहीं सोचा", "k60": "किसी तेज़ छात्र से और ख़ुद से 8 × 9, 6 × 9 या 54 + 7 पूछिए, दोनों एक ही रफ़्तार से जवाब देंगे। पर 68 × 9 पूछिए, तो वह 612 बोल देगा और आप अभी हिसाब में लगे होंगे। सवाल को धीमा करके देखिए, तो हर क़दम सामने आ जाता है। यह लंबा तरीका है, जो पूरा मन में चलता है:", "k62": "10 में से सिर्फ़ 3 क़दम हिसाब के हैं। दौड़ याददाश्त वाले क़दमों पर जीती जाती है।", "k63": "तो नंबर याद रखने में आपकी RAM कितनी अच्छी है? दस सेकंड में जानिए।", "k64": "ख़ुद करके देखिए · अपनी RAM परखिए", "k65": "तेज़ छात्र इस लंबे रास्ते को छोटा कर लेते हैं, अक्सर बिना जाने। जैसे ही कोई अंक पक्का होता है, वे उसे लिख देते हैं, ताकि मन में बस हासिल रहे। मन और हाथ एक ताल में चलते हैं: याद से निकालो, लिखो, सँभालो।", "k82": "धीमा छात्र भी वही छोटे सवाल हल करता है, पर उनके बीच समय गँवा देता है: हासिल भूल जाता है, जाना-पहचाना जवाब दोबारा जाँचता है, कहाँ तक पहुँचा था यह भूल जाता है, लिखने से पहले ठिठकता है, या आसान सवाल पर अटक जाता है।", "k85": "इससे एक आसान पैमाना मिलता है, <b>memory gap</b>: सवाल में लगा कुल समय, उसमें से उसके छोटे सवालों का समय घटाकर। तेज़ छात्रों का gap छोटा होता है। अभ्यास से आपका भी घटेगा।", "k86": "ख़ुद करके देखिए · आपका memory gap", "k87": "एक सवाल आराम से हल कीजिए। हम देखेंगे कि उसमें लगा आपका समय उसके छोटे सवालों के समय से कितना ज़्यादा है।", "n40": "<span>3</span>समस्या या लक्ष्य?", "n41": "शायद आप सोच रहे हों, यह तो सीधी-सी बात है, मुझे पहले से पता थी। तो जब बात इतनी आसान है, तो इस पर कोई काम क्यों नहीं करता?", "n42": "क्योंकि अपनी RAM का अभ्यास लगभग कोई नहीं करता। हासिल याद न रहने की दिक़्क़त तो आप जानते ही हैं। पर क्या आपने कभी उसे मज़बूत करने का अभ्यास किया है? 🤔", "n43": "तेज़ हिसाब लगाना आपका लक्ष्य है, समस्या नहीं। असली समस्या है नंबरों को दिमाग़ में टिकाकर न रख पाना, यानी आपके दिमाग़ की RAM।", "k21": "🏃 एक धावक का लक्ष्य दौड़ जीतना है 🏆। जीतना उसकी समस्या नहीं है। उसकी समस्या है ऐसा शरीर जो अभी जीतने लायक तैयार नहीं, और उससे भी गहरी बात, कड़ी मेहनत झेलने का दम। समझदार धावक असली समस्या पहचानता है, उसे स्वीकार करता है, और पहले उसी को ठीक करता है।", "k24": "<b>धीमा हिसाब आपकी समस्या है, या सिर्फ़ उसका लक्षण?</b>", "n50": "<span>4</span>डर और दबाव", "n53": "हम वही करते हैं जिस पर हमारा मन भरोसा करता है और जिसे वह जानता है। इसलिए डर, दबाव और याददाश्त की समस्या सुलझाने से पहले मन को यह समझाना ज़रूरी है कि दबाव और धीरज के नतीजे कितने अलग होते हैं।", "n51": "RAM सुधारने से पहले यह जानना ज़रूरी है कि उस पर असर किस चीज़ का पड़ता है। डर और दबाव: यहीं तेज़ लोग बाज़ी मार ले जाते हैं, और यहीं बाक़ी सबका सब कुछ भूल जाता है।", "n52": "यह बात आपको अपनी-सी लगेगी। Exam hall के बाहर आप तेज़ भी होते हैं और सही भी। पर अंदर पहुँचते ही हाथ-पाँव फूल जाते हैं, और 2 × 2 भी ग़लत हो जाता है 😅", "k37": "100 मीटर गहरी खाई", "k38": "<b>तख़्ता</b> यानी हिसाब। यह हर छात्र के लिए एक जैसा है।", "k39": "<b>खाई</b> यानी exam का दबाव: cut-off, घड़ी ⏰, दूसरों से होड़।", "k40": "<b>जाल</b> यानी अपनी बुनियाद पर भरोसा: “trick भूल भी गया तो क्या, हिसाब तो मैं लगा ही लूँगा।”", "k41": "📝 <em>शोध बताते हैं कि डर इतना नुक़सान क्यों करता है। घबराहट वाले ख़याल दिमाग़ की वही जगह घेर लेते हैं जहाँ हिसाब के बीच नंबर रखे जाते हैं, और हासिल वाले सवाल सबसे ज़्यादा बिगड़ते हैं। टॉपर ऐसे जाल के सहारे चलते हैं जो उन्हें दिखता तक नहीं, क्योंकि 7 × 8 पर उन्हें कभी शक हुआ ही नहीं।</em>", "n60": "<span>5</span>हल", "n61": "धीमे हिसाब के पीछे की दोनों असली समस्याएँ हमें मिल गईं: <b>नंबरों को दिमाग़ में टिकाए रखना</b> और <b>दबाव को सँभालना</b>। सीधे शब्दों में, RAM: नंबर याद रखो, और ज़रूरत पड़ने पर शांति से काम में लो। इन दोनों का अक़्ल से कोई लेना-देना नहीं, और दोनों अभ्यास से सुधरती हैं।", "n62": "<b>धीरे चलो, तेज़ बनो।</b> धीरज और शांति से अभ्यास कीजिए, शुरू में बिना घड़ी के। जो सवाल आज 5 सेकंड लेता है, वही एक हफ़्ते में 2 सेकंड में होने लगेगा।", "n65": "<p><b>“धीरे चलो” ही क्यों?</b> क्योंकि exam में हम सबको धीरज और शांत मन चाहिए। तो क्यों न अभ्यास भी इसी का करें?</p><p>तेज़ भागने का अभ्यास आसान है। धीरे चलने के लिए धीरज चाहिए, और धीरज की ताक़त बनानी पड़ती है।</p><p>यक़ीन नहीं होता? कुछ मिनट कुर्सी पर बिना कुछ किए बैठकर देखिए। बस बैठे रहिए। जल्दी ही समझ आ जाएगा कि यह कितना मुश्किल है। थोड़ी देर में आप उठकर टहलने लगेंगे। क्यों? क्योंकि मन में तरह-तरह के ख़याल उठते रहते हैं, जो मन की शांति भंग कर देते हैं।</p><p>Exam hall में भी मन की शांति ठीक इसी तरह टूटती है।</p><p>इसलिए बिना घड़ी के अभ्यास कीजिए। जितना धीरे चलना हो, चलिए, और आप पाएँगे कि धीरे-धीरे आपकी रफ़्तार अपने-आप बढ़ने लगी है। कबीर ने भी कहा है: <em>“धीरे-धीरे रे मना, धीरे सब कुछ होय। माली सींचे सौ घड़ा, ऋतु आए फल होय॥”</em></p><p>अब भी शक है? यह करके देखिए: 9 × 8 का जवाब एक बार जितना धीरे हो सके उतना धीरे सोचिए, फिर जितना तेज़ हो सके उतना तेज़। क्या जवाब के मन में आने की रफ़्तार बदली? नहीं। जवाब हमेशा उसी रफ़्तार से आता है। बेचैन मन ही बीच में ब्रेकर डालता है और ख़यालों की टक्कर करवा देता है 💥।</p><p class=\"pull\">तो आइए, दोनों को मज़बूत करें: धीरज वाला मन और मज़बूत RAM।</p>", "n67": "रोज़ का अभ्यास", "n66": "<li><b>Improve RAM, रोज़ लगभग 10 मिनट।</b> “हासिल याद रखो” से शुरुआत कीजिए: अगला हिस्सा हल करते हुए एक नंबर मन में सँभाले रखिए।</li><li><b>Practice, शांत मोड में, बिना घड़ी के।</b> जैसे ही कोई अंक पक्का हो, उसे लिख दीजिए और मन में सिर्फ़ हासिल रखिए। तेज़ छात्र अपनी RAM का बोझ ऐसे ही हल्का करते हैं।</li><li><b>घड़ी तभी लगाइए जब लगभग हर जवाब सही आने लगे।</b> फिर क़दम-दर-क़दम असली exam की समय-सीमा तक पहुँचिए।</li>", "k96": "Tricks? बाद में, बोनस की तरह। जब आपका जाल मज़बूत हो जाए, तब इतनी पक्की की हुई trick कि अपने-आप चले, exam में भी धोखा नहीं देती।", "n64": "अपनी RAM सुधारें", "k98": "शांत अभ्यास शुरू करें", "k99": "हम क्या दावा नहीं करते", "k100": "छोटे सवालों के जवाब सबको लगभग एक-सी रफ़्तार से याद आते हैं, पर बिल्कुल एक जैसी नहीं। ऊपर वाली जाँच आपकी रफ़्तार बताती है।", "k101": "तेज़ हिसाब लगाने वाले शायद ऐसे छोटे रास्ते भी अपनाते हों जो उन्होंने अनजाने में सीख लिए।", "k102": "Working memory को बड़ा करना मुश्किल है। मक़सद है उसका बेहतर इस्तेमाल।", "k103": "यह तरीका exam के अंक बढ़ाता है या नहीं, यह अभी परखा जा रहा है।", "k51": "आँख क्या देखती है", "k53": "याददाश्त", "k54": "कागज़", "k50": "देखिए · मन के अंदर, 87 × 9"});
+Object.assign(TRD,{"The eye sees 87 × 9.": "आँख 87 × 9 देखती है।", "The mind reads the first part: 7 × 9.": "मन पहला हिस्सा पढ़ता है: 7 × 9।", "It goes to memory: what is 7 × 9?": "वह याद के भंडार से पूछता है: 7 × 9 कितना?", "Memory sends back 63. No calculation, just a fetch.": "याद से 63 लौटता है। कोई हिसाब नहीं, बस याद से निकाला।", "The hand writes 3. The mind keeps only 6.": "हाथ 3 लिख देता है। मन में सिर्फ़ हासिल 6 रहता है।", "Still holding 6, the mind reads 8 × 9.": "6 को सँभाले हुए, मन अब 8 × 9 पढ़ता है।", "Back to memory: 8 × 9?": "फिर याद के भंडार से: 8 × 9?", "Memory sends back 72.": "याद से 72 लौटता है।", "Add the held 6: memory knows 2 + 6 = 8.": "सँभाला हुआ 6 जोड़िए: याद है कि 2 + 6 = 8।", "So 72 + 6 = 78.": "यानी 72 + 6 = 78।", "The hand writes 78. Answer: 783. The mind never held more than two things.": "हाथ 78 लिख देता है। जवाब: 783। मन ने एक साथ कभी दो से ज़्यादा चीज़ें नहीं सँभालीं।", "Not quite. Slowness is what you notice, like the fever. Something underneath causes it.": "पूरी तरह नहीं। धीमापन वह है जो ऊपर से दिखता है, बुखार की तरह। उसकी जड़ कहीं और है।", "Exactly. Slowness is the fever. The causes underneath are what we fix.": "बिल्कुल सही। धीमापन तो बुखार है। हम उसकी जड़ का इलाज करेंगे।", "Same plank. Same legs. With a net below, they walk straight across.": "वही तख़्ता, वही पैर। नीचे जाल हो, तो आदमी बेझिझक पार कर जाता है।", "This plank is easy to walk on the ground. Over a 100 m drop, fear of falling makes them wobble.": "ज़मीन पर रखे इस तख़्ते पर चलना बच्चों का खेल है। पर 100 मीटर गहरी खाई के ऊपर गिरने का डर पैर डगमगा देता है।", "Add a safety net": "नीचे जाल लगाइए", "Remove the safety net": "जाल हटाइए", "Exactly. 56 arrived on its own, and you couldn’t slow it down or speed it up. That’s memory retrieval, and it works at about the same speed in every student.": "बिल्कुल। 56 अपने-आप आ गया, और आप उसे न धीमा कर सके, न तेज़। यही याद से जवाब निकालना है, और यह लगभग हर छात्र में एक ही रफ़्तार से होता है।", "Most people find 56 appears anyway. Try it with 6 × 7: the answer comes whether you want it or not.": "ज़्यादातर लोगों के मन में 56 फिर भी आ ही जाता है। 6 × 7 के साथ आज़माइए: जवाब आपके चाहे बिना भी आ जाता है।", "Don’t think of the answer.": "इसका जवाब मत सोचिए।", "Did the answer appear in your mind anyway?": "क्या जवाब फिर भी मन में आ गया?", "This is your processor speed, and fast students answer these in about the same time. So your processor isn’t the problem. Keep reading: part 4 shows what is.": "यही आपके processor की रफ़्तार है, और तेज़ छात्र भी इनके जवाब लगभग इतने ही समय में देते हैं। यानी आपका processor समस्या नहीं है। आगे पढ़िए, असली समस्या सामने आएगी।"});
+Object.assign(TRS,{"n51": "डर और दबाव: यहीं तेज़ लोग बाज़ी मार ले जाते हैं, और यहीं बाक़ी सबका सब कुछ भूल जाता है।", "n69": "डर एक तख़्ते जैसा है। 10 फ़ुट लंबा और 4 फ़ुट चौड़ा तख़्ता ज़मीन पर रख दीजिए, कोई भी उस पर आराम से चल लेगा। वही तख़्ता 100 मीटर गहरी खाई के ऊपर रख दीजिए, तो अच्छे-अच्छों के पैर काँपने लगते हैं। नीचे जाल लगा दीजिए, तो वही लोग फिर सीधे चल लेते हैं। तख़्ता वही रहा, बदला सिर्फ़ डर।"});
+function tr(x){return LANG==='hi'&&TRD[x]!=null?TRD[x]:x;}
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rd=d=>{const lo=d==1?2:10**(d-1),hi=10**d-1;return lo+Math.floor(Math.random()*(hi-lo+1));};
+const r29=()=>2+Math.floor(Math.random()*8);
+const canSpeak=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
+function speak(t){if(!canSpeak)return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LANG=='hi'?'hi-IN':'en-IN';u.rate=.85;speechSynthesis.speak(u);return true;}catch(e){return false;}}
+const OPWH={'+':'जमा','-':'घटा','x':'गुणा','/':'भाग'};const OPW={'+':'plus','-':'minus','x':'times','/':'divided by'},OPS={'+':'+','-':'−','x':'×','/':'÷'};
+function makeSum(a,b,op){let x=rd(a),y=rd(b),res;if(op=='+')res=x+y;else if(op=='-'){if(y>x)[x,y]=[y,x];res=x-y;}else if(op=='x')res=x*y;else{res=x;x=x*y;}return{x,y,op,res,text:x+' '+OPS[op]+' '+y,say:x+' '+(LANG=='hi'?OPWH:OPW)[op]+' '+y};}
+const sec=ms=>(ms/1000).toFixed(1)+'s';
+
+/* ---------- views ---------- */
+const VIEWS=['learn','practice','memory'];let view='learn';
+function show(v){if(!VIEWS.includes(v))v='learn';VIEWS.forEach(n=>{$('#v-'+n).hidden=n!=v;$('#t-'+n).setAttribute('aria-selected',String(n==v));});view=v;}
+$$('.tab').forEach(b=>b.onclick=()=>{show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v);}catch(e){}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- number pad ---------- */
+function pad(el,last,fn){
+  const keys=['1','2','3','4','5','6','7','8','9','del','0',last];
+  el.innerHTML=keys.map(k=>k=='del'?'<button class="key" data-k="del" aria-label="Delete">⌫</button>':k=='ok'?'<button class="key act" data-k="ok" aria-label="Submit answer">✓</button>':k=='next'?tr('<button class="key act" data-k="next" aria-label="Next box" style="font-size:15px">Next →</button>'):'<button class="key" data-k="'+k+'">'+k+'</button>').join('');
+  el.querySelectorAll('.key').forEach(b=>b.onclick=()=>fn(b.dataset.k));
+}
+
+/* =================== PRACTICE =================== */
+const P={a:2,b:1,op:'x',tm:0,sh:'see',run:false,ans:'',c:0,n:0,tt:0,st:0,t0:0,left:0,iv:null,cur:null,tries:0,busy:false,ft:null};
+const calm=()=>P.tm==0,C=138.23,pSel=['p-a','p-b','p-op','p-mode','p-show'];
+function pMsg(t,cls){const m=$('#p-msg');m.textContent=t||'';m.className='msg '+(cls||'soft');}
+function fmt(s){return s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s);}
+function pClock(){$('#p-cnum').textContent=fmt(P.left);$('#p-arc').style.strokeDashoffset=C*(1-P.left/P.tm);$('#p-arc').style.stroke=P.left<=10?'var(--bad)':'var(--calm)';}
+function pLabels(){const c=calm();$('#p-stage').classList.toggle('calm',c);$('#p-l1').textContent=c?tr('Solved'):tr('Correct');$('#p-l2').textContent=c?tr('Calm streak'):tr('Avg time');
+  $('#p-tl').textContent=c?tr('Take your time'):tr('Timed round');$('#p-clk').hidden=c;if(!c){P.left=P.tm;pClock();}
+  $('#p-s1').textContent=c?'0':'0 / 0';$('#p-s2').textContent=c?'0':'–';}
+function pRead(){P.a=+$('#p-a').value;P.b=+$('#p-b').value;P.op=$('#p-op').value;P.tm=+$('#p-mode').value;P.sh=$('#p-show').value;}
+pSel.forEach(id=>$('#'+id).onchange=()=>{pRead();pLabels();});
+function pLock(on){pSel.forEach(id=>$('#'+id).disabled=on);}
+function pNext(){clearTimeout(P.ft);const s=makeSum(P.a,P.b,P.op);P.cur=s;P.ans='';P.tries=0;$('#p-ans').textContent='';
+  const q=$('#p-q');q.className='q';
+  if(P.sh=='see'){q.textContent=s.text;}
+  else if(P.sh=='flash'){q.textContent=s.text;P.ft=setTimeout(()=>{if(P.cur===s){q.textContent=tr('Picture it');q.className='q hint';}},1500);}
+  else{q.textContent=tr('Listen');q.className='q hint';if(!speak(s.say)){q.textContent=s.text;q.className='q';P.ft=setTimeout(()=>{if(P.cur===s){q.textContent=tr('Picture it');q.className='q hint';}},1500);pMsg(tr('Speech is off on this device, so it flashes instead'));}}
+  $('#p-rep').hidden=!(P.sh=='hear'&&calm()&&canSpeak);
+  P.t0=Date.now();P.busy=false;}
+function pUpd(){if(calm()){$('#p-s1').textContent=P.c;$('#p-s2').textContent=P.st;}else{$('#p-s1').textContent=P.c+' / '+P.n;$('#p-s2').textContent=P.c?sec(P.tt/P.c):'–';}}
+function pStop(m){P.run=false;clearInterval(P.iv);clearTimeout(P.ft);pLock(false);$('#p-stage').classList.remove('run');$('#p-rep').hidden=true;
+  $('#p-go').textContent=tr('▶ Start again');const q=$('#p-q');q.className='q small';
+  q.textContent=calm()?(P.c+tr(' solved · average ')+(P.c?sec(P.tt/P.c):'0s')+tr('. Well paced.')):m+' · '+P.c+tr(' of ')+P.n+tr(' correct');$('#p-ans').textContent='';pMsg('');}
+function pStart(){if(P.run){pStop(tr('Session ended'));return;}pRead();P.run=true;pLock(true);P.c=0;P.n=0;P.tt=0;P.st=0;pUpd();pMsg('');
+  $('#p-stage').classList.add('run');$('#p-go').textContent=tr('■ End');
+  if(!calm()){P.left=P.tm;$('#p-arc').style.transition='none';pClock();requestAnimationFrame(()=>{$('#p-arc').style.transition='';});
+    P.iv=setInterval(()=>{P.left--;pClock();if(P.left<=0)pStop(tr('Time up'));},1000);}
+  pNext();}
+$('#p-go').onclick=pStart;
+$('#p-rep').onclick=()=>{if(P.run&&P.cur)speak(P.cur.say);};
+function pKey(k){if(!P.run){pMsg(tr('Press start first'));return;}if(P.busy)return;
+  if(k=='del'){P.ans=P.ans.slice(0,-1);}
+  else if(k=='ok'){if(!P.ans){pMsg(tr('Enter an answer first'),'bad');return;}
+    const ok=+P.ans===P.cur.res;gEvent(ok,'p');
+    if(calm()){
+      if(ok){P.c++;P.st++;P.tt+=Date.now()-P.t0;pMsg(tr('Nice and steady'),'ok');pUpd();P.busy=true;$('#p-q').classList.add('fade');setTimeout(pNext,1200);}
+      else if(P.tries==0){P.tries=1;P.st=0;pUpd();pMsg(tr('Breathe, try once more'));P.ans='';$('#p-ans').textContent='';}
+      else{pMsg(P.cur.text+' = '+P.cur.res+tr('. No rush.'));P.busy=true;setTimeout(pNext,1800);}
+      return;}
+    P.n++;if(ok){P.c++;P.tt+=Date.now()-P.t0;pMsg(tr('Correct'),'ok');}else pMsg(P.cur.text+' = '+P.cur.res,'bad');pUpd();pNext();return;}
+  else if(P.ans.length<7)P.ans+=k;
+  $('#p-ans').textContent=P.ans;if(k!='ok')pMsg('');}
+pad($('#p-pad'),'ok',pKey);
+function presetPractice(a){$('#p-a').value=String(a||2);$('#p-b').value='1';$('#p-op').value='x';$('#p-mode').value='0';$('#p-show').value='see';pRead();pLabels();}
+
+/* =================== MEMORY =================== */
+const M={d:'smw',g:1,n:5,ph:'idle',nums:[],exp:[],lab:[],in:[],act:0,T:[],idx:0,r:0,p:0,ok:0,bad:0,tw:[]};
+const HINT={smw:'Numbers appear together briefly. Write them back in order.',fl:'Numbers flash one at a time. Write them back in order.',tw:'Each new number appears; type the one before it.',ca:'See a sum briefly. Write tens product, carry, units product.',smc:'See a sum briefly. Solve it from memory.',img:'A long number appears, then fades. Read one digit back from your mental image.'};
+const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth'];
+function mClr(){M.T.forEach(clearTimeout);M.T=[];}
+function mMsg(t,cls){const m=$('#m-msg');m.textContent=t||'';m.className='msg '+(cls||'soft');}
+function mDisp(t,hint){const d=$('#m-disp');d.textContent=t;d.className='q'+(hint?' hint':'');}
+function mSlots(res){let h='';for(let k=0;k<M.exp.length;k++){let c='sl';if(res)c+=res[k]?' ok':' bad';else if(k==M.act&&M.ph!='show')c+=' cur';
+  h+='<div class="sw"><button type="button" class="'+c+'" data-i="'+k+'" aria-label="Box '+(k+1)+'">'+(M.in[k]||'')+'</button>'+(res&&!res[k]?M.exp[k]:(M.lab[k]||''))+'</div>';}$('#m-slots').innerHTML=h;
+  $$('#m-slots .sl').forEach(b=>b.onclick=()=>{if(M.ph!='rec')return;M.act=+b.dataset.i;mMsg('');mSlots();});}
+function mStats(){$('#m-s1').textContent=M.p+' / '+M.r;$('#m-s2').textContent=M.n;}
+function mUI(){$('#m-n').disabled=['ca','smc','img'].includes(M.d);$('#m-g').disabled=['ca','img'].includes(M.d);$('#m-tl').textContent=tr(HINT[M.d]);}
+['m-d','m-g','m-n'].forEach(id=>$('#'+id).onchange=e=>{if(M.ph!='idle'&&M.ph!='res')return;const k=id.slice(2),v=e.target.value;M[k]=isNaN(+v)?v:+v;mUI();mStats();});
+const mLock=on=>['m-d','m-g','m-n'].forEach(id=>$('#'+id).disabled=on||(id=='m-n'&&['ca','smc','img'].includes(M.d))||(id=='m-g'&&['ca','img'].includes(M.d)));
+function rg(g){return rd(g==4?1+Math.floor(Math.random()*3):g)}
+function mRecall(t){M.ph='rec';M.act=0;mDisp('?',false);$('#m-tl').textContent=t||tr('Write them back in order. Tap any box to fill it.');mSlots();$('#m-go').textContent=tr('✓ Check');}
+function mStart(){mClr();mMsg('');M.in=[];M.lab=[];M.act=0;mLock(true);$('#m-go').textContent=tr('Watch closely');$('#m-tl').textContent=tr(HINT[M.d]);
+  if(M.d=='smw'||M.d=='fl'){M.nums=Array.from({length:M.n},()=>rg(M.g));M.exp=M.nums.map(String);M.ph='show';mSlots();
+    if(M.d=='smw'){mDisp(M.nums.join('  '));$('#m-disp').style.fontSize=M.n>5||M.g>1?'22px':'';M.T.push(setTimeout(()=>{$('#m-disp').style.fontSize='';mRecall();},800*M.n+1000));}
+    else{M.nums.forEach((v,k)=>{M.T.push(setTimeout(()=>mDisp(String(v)),k*1100));M.T.push(setTimeout(()=>mDisp(''),k*1100+800));});M.T.push(setTimeout(()=>mRecall(),M.n*1100+300));}}
+  else if(M.d=='ca'){const t=r29(),u=r29(),b=r29(),up=u*b;M.exp=[String(t*b),String(Math.floor(up/10)),String(up)];M.lab=[t+'×'+b,'carry',u+'×'+b];M.ph='show';$('#m-slots').innerHTML='';mDisp((t*10+u)+' × '+b);M.T.push(setTimeout(()=>mRecall(tr('Tens product, carry, units product')),2000));}
+  else if(M.d=='smc'){const x=rg(M.g),y=r29();M.exp=[String(x*y)];M.lab=['answer'];M.ph='show';$('#m-slots').innerHTML='';mDisp(x+' × '+y);M.T.push(setTimeout(()=>mRecall(tr('Solve it from the image in your mind')),1500));}
+  else if(M.d=='img'){const len=4+Math.floor(Math.random()*3);let s='';for(let i=0;i<len;i++)s+=String(i?Math.floor(Math.random()*10):1+Math.floor(Math.random()*9));const pos=Math.floor(Math.random()*len);
+    M.exp=[s[pos]];M.lab=[LANG=='hi'?'अंक '+(pos+1):ORD[pos]+' digit'];M.ph='show';$('#m-slots').innerHTML='';mDisp(s.split('').join(' '));M.T.push(setTimeout(()=>mRecall(LANG=='hi'?'बाएँ से अंक नंबर '+(pos+1)+' कौन-सा था?':'Which was the '+ORD[pos]+' digit?'),2500));}
+  else{M.nums=Array.from({length:M.n+1},()=>rg(M.g));M.idx=0;M.tw=[];M.ph='tw';M.exp=['x'];mDisp(String(M.nums[0]));$('#m-slots').innerHTML='';$('#m-tl').textContent=tr('Memorize this number');$('#m-go').textContent=tr('Next number →');}}
+function mFinish(res){M.r++;const perfect=res.every(Boolean);gEvent(perfect,'m',res.filter(Boolean).length);if(perfect){M.p++;M.ok++;M.bad=0;}else{M.bad++;M.ok=0;}
+  let note=perfect?tr('Perfect recall. Calm and steady.'):res.filter(Boolean).length+tr(' of ')+res.length+tr(' right. Correct values shown under each slot.');
+  if(['smw','fl','tw'].includes(M.d)){if(M.ok>=2&&M.n<8){M.n++;M.ok=0;$('#m-n').value=M.n;note+=tr(' Span up to ')+M.n+'.';}if(M.bad>=2&&M.n>3){M.n--;M.bad=0;$('#m-n').value=M.n;note+=tr(' Easing to ')+M.n+'.';}}
+  mMsg(note,perfect?'ok':'soft');mStats();M.ph='res';mLock(false);$('#m-go').textContent=tr('↻ Next round');}
+function mCheck(){if(M.ph=='rec'){let e=-1;for(let k=0;k<M.exp.length;k++)if(!M.in[k]){e=k;break;}if(e>=0){M.act=e;mSlots();mMsg(tr('Box ')+(e+1)+tr(' is empty. Fill it, then check.'),'bad');return;}
+    const res=M.exp.map((e,k)=>+M.in[k]===+e);if(M.d=='smw'||M.d=='fl')mDisp(M.nums.join('  '));mSlots(res);mFinish(res);return;}
+  if(M.ph=='tw'){if(M.idx>0){if(!M.in[0]){mMsg(tr('Type the previous number first'),'bad');return;}const ok=+M.in[0]===M.nums[M.idx-1];M.tw.push(ok);mMsg(ok?tr('Right'):tr('It was ')+M.nums[M.idx-1],ok?'ok':'soft');}
+    M.idx++;if(M.idx>M.n){mDisp(M.tw.filter(Boolean).length+' / '+M.n);$('#m-slots').innerHTML='';mFinish(M.tw);return;}
+    M.in=[];M.act=0;mDisp(String(M.nums[M.idx]));$('#m-tl').textContent=tr('Type the previous number');M.lab=['previous'];mSlots();$('#m-go').textContent=tr('✓ Submit');}}
+$('#m-go').onclick=()=>{if(M.ph=='idle'||M.ph=='res')mStart();else if(M.ph=='rec'||M.ph=='tw')mCheck();};
+$('#m-reset').onclick=()=>{mClr();M.ph='idle';M.in=[];M.exp=[];M.lab=[];M.act=0;mLock(false);mUI();$('#m-slots').innerHTML='';mDisp(tr('Press start'),true);mMsg(tr('Round cleared. Pick a drill and start again.'));$('#m-go').textContent=tr('▶ Start');};
+function mKey(k){if(M.ph!='rec'&&!(M.ph=='tw'&&M.idx>0)){mMsg(M.ph=='show'?tr('Just watch for now'):tr('Press start first'));return;}
+  const a=M.act;M.in[a]=M.in[a]||'';
+  if(k=='del'){if(M.in[a])M.in[a]=M.in[a].slice(0,-1);else if(M.act>0)M.act--;}
+  else if(k=='next'){if(M.act<M.exp.length-1)M.act++;}
+  else if(k=='ok'){mCheck();return;}
+  else if(k=='prev'){if(M.act>0)M.act--;}
+  else if(M.in[a].length<4){M.in[a]+=k;const L=(M.d=='smw'||M.d=='fl')&&M.g<4?M.g:0;if(L&&M.in[a].length>=L&&M.act<M.exp.length-1)M.act++;}
+  mMsg('');mSlots();}
+pad($('#m-pad'),'next',mKey);
+
+/* =================== LEARN =================== */
+let ci=0;
+const E={ph:0};
+function exDraw(){const el=$('#ex');if(!el)return;
+  const sumBox=(inner)=>'<div class="stage calm" style="min-height:120px"><div class="q" id="ex-q">'+inner+'</div><div class="msg" id="ex-m"></div></div>';
+  const ansRow='<div class="row"><input class="txt" id="ex-in" inputmode="numeric" autocomplete="off" aria-label="Your answer" placeholder="Answer"><button class="btn primary" id="ex-ok" style="flex:0 0 96px">Check</button></div>';
+  if(E.ph==0){el.innerHTML='<button class="btn primary block" id="ex-go">Round 1 · written sum</button>';$('#ex-go').onclick=()=>{E.s1=makeSum(2,1,'x');E.s2=makeSum(2,1,'x');E.ph=1;exDraw();};return;}
+  if(E.ph==1||E.ph==3){const two=E.ph==3;
+    el.innerHTML='<div class="eyebrow">'+(two?'Round 2 · heard, never shown':'Round 1 · written')+'</div>'+sumBox(two?tr('Listen'):E.s1.text)+ansRow+(two&&canSpeak?'<button class="btn sm" id="ex-rep">↻ Hear again</button>':'');
+    if(two){$('#ex-q').className='q hint';if(!speak(E.s2.say)){$('#ex-q').className='q';$('#ex-q').textContent=E.s2.text;setTimeout(()=>{const q=$('#ex-q');if(q){q.textContent=tr('Picture it');q.className='q hint';}},1500);$('#ex-m').textContent='Speech is off here, so it flashed for 1.5 seconds instead.';}
+      if($('#ex-rep'))$('#ex-rep').onclick=()=>speak(E.s2.say);}
+    E.t0=Date.now();const inp=$('#ex-in');inp.focus({preventScroll:true});
+    const sub=()=>{const v=inp.value.trim();const s=two?E.s2:E.s1;if(!v){$('#ex-m').className='msg bad';$('#ex-m').textContent=tr('Enter an answer first');return;}
+      if(+v===s.res){const t=Date.now()-E.t0;if(two){E.t2=t;E.ph=4;}else{E.t1=t;E.ph=2;}exDraw();}
+      else{$('#ex-m').className='msg soft';$('#ex-m').textContent=tr('Not quite. Take a breath and try again.');inp.value='';}};
+    $('#ex-ok').onclick=sub;inp.onkeydown=e=>{if(e.key=='Enter')sub();};inp.oninput=()=>{$('#ex-m').textContent='';};return;}
+  if(E.ph==2){el.innerHTML='<p>Done in <b>'+sec(E.t1)+'</b>. Now a sum of the same size, but you only hear it. Keep your eyes on the box and picture the numbers.</p><button class="btn primary block" id="ex-go">Round 2 · heard sum</button>';$('#ex-go').onclick=()=>{E.ph=3;exDraw();};return;}
+  if(E.ph==4){const mx=Math.max(E.t1,E.t2);
+    el.innerHTML='<div class="bars"><div class="bar"><span>Written</span><i style="width:'+Math.max(8,E.t1/mx*100)+'%;background:var(--calm)"></i><b>'+sec(E.t1)+'</b></div><div class="bar"><span>Heard</span><i style="width:'+Math.max(8,E.t2/mx*100)+'%;background:var(--mem)"></i><b>'+sec(E.t2)+'</b></div></div>'+
+      '<p>'+(E.t2>E.t1?'Same size of sum, slower in your head.':'You held the heard sum well. Most people slow down here.')+' On paper, the page holds the numbers for you. In your head, your memory has to hold them too. That memory is what this app trains.</p><button class="btn block" id="ex-go">↻ Try again</button>';
+    $('#ex-go').onclick=()=>{E.ph=0;exDraw();};}}
+/* retrieve-retain-write walkthrough */
+const W={st:0,P:null};
+function wBuild(t,u,b){const s=[],p1=u*b,c1=Math.floor(p1/10),p2=t*b,a=p2%10+c1,c2=Math.floor(a/10),fd=Math.floor(p2/10)+c2;
+  s.push({k:'R',t:u+' × '+b+' = '+p1});s.push({k:'W',t:tr('Write ')+p1%10,d:p1%10,pos:0});s.push({k:'H',t:c1?tr('Hold ')+c1:tr('Nothing to carry'),h:c1});
+  s.push({k:'R',t:t+' × '+b+' = '+p2});s.push({k:'R',t:(p2%10)+' + '+c1+' = '+a,clr:1});s.push({k:'W',t:tr('Write ')+(a%10),d:a%10,pos:1});s.push({k:'H',t:c2?tr('Hold ')+c2:tr('Nothing to carry'),h:c2});
+  if(fd>0){s.push({k:'R',t:Math.floor(p2/10)+' + '+c2+' = '+fd,clr:1});s.push({k:'W',t:tr('Write ')+fd,d:fd,pos:2});}
+  return{t,u,b,ans:(t*10+u)*b,s};}
+const NM={R:'Retrieve',H:'Retain',W:'Write'},CL={R:'rt',H:'rn',W:'wr'};
+function wDraw(){if(!$('#w-sum'))return;const s=W.P.s,st=W.st;let r='–',h='–',cells=['','',''],last=-1;
+  for(let k=0;k<st;k++){const x=s[k];if(x.k=='R'){r=x.t;if(x.clr)h='–';}if(x.k=='H')h=x.h?String(x.h):'–';if(x.k=='W'){cells[x.pos]=x.d;last=x.pos;}}
+  const n=String(W.P.ans).length;let ph='';for(let i=n-1;i>=0;i--)ph+='<div class="cell'+(st&&s[st-1].k=='W'&&i==last?' new':'')+'">'+cells[i]+'</div>';
+  $('#w-sum').textContent=(W.P.t*10+W.P.u)+' × '+W.P.b;$('#w-paper').innerHTML=ph;$('#w-r').textContent=r;$('#w-h').textContent=h;
+  ['R','H','W'].forEach(k=>$('#w-l'+k).classList.toggle('on',!!st&&s[st-1].k==k));
+  $('#w-log').innerHTML=st?'<div class="steplog lane '+CL[s[st-1].k]+tr('" style="min-height:0"><span>Step ')+st+tr(' of ')+s.length+': '+s[st-1].t+'</span><span class="pill">'+tr(NM[s[st-1].k])+'</span></div>':tr('<div class="note">Tap next step. Work right to left.</div>');
+  $('#w-note').textContent=st==s.length?tr('Done: ')+W.P.ans+tr('. Your mind never held more than one number.'):(h!=='–'?tr('In mind right now: just ')+h:'');
+  $('#w-next').textContent=st<s.length?tr('Next step →'):tr('↻ Replay');$('#w-prev').disabled=!st;}
+function wLoad(t,u,b){W.P=wBuild(t,u,b);W.st=0;wDraw();}
+/* hold the image mini drill */
+const HI={};
+function hiDraw(){const el=$('#hi');if(!el)return;
+  el.innerHTML='<div class="stage" style="min-height:96px;background:var(--mem-soft)"><div class="q" id="hi-q" style="color:var(--mem-ink)">· · · ·</div><div class="msg" id="hi-m"></div></div><div class="row"><input class="txt" id="hi-in" inputmode="numeric" maxlength="1" aria-label="Digit" placeholder="Digit"><button class="btn mem" id="hi-ok" style="flex:0 0 96px">Check</button></div><button class="btn block" id="hi-go">Show me a number</button>';
+  $('#hi-go').onclick=()=>{let s=String(1+Math.floor(Math.random()*9));for(let i=0;i<4;i++)s+=Math.floor(Math.random()*10);HI.s=s;HI.pos=Math.floor(Math.random()*5);$('#hi-q').textContent=s.split('').join(' ');$('#hi-m').textContent='';
+    clearTimeout(HI.t);HI.t=setTimeout(()=>{if(!$('#hi-q'))return;$('#hi-q').textContent='· · · · ·';$('#hi-m').className='msg soft';$('#hi-m').textContent='Which was the '+ORD[HI.pos]+' digit?';$('#hi-in').focus({preventScroll:true});},2000);};
+  const sub=()=>{const v=$('#hi-in').value.trim();if(!HI.s){$('#hi-m').textContent='Tap "Show me a number" first';return;}if(!v){$('#hi-m').className='msg bad';$('#hi-m').textContent='Type a digit first';return;}
+    const ok=v===HI.s[HI.pos];$('#hi-m').className='msg '+(ok?'ok':'soft');$('#hi-m').textContent=ok?'You read it from your mental paper.':tr('It was ')+HI.s[HI.pos]+' (in '+HI.s+'). Try another.';$('#hi-q').textContent=HI.s.split('').join(' ');$('#hi-in').value='';};
+  $('#hi-ok').onclick=sub;$('#hi-in').onkeydown=e=>{if(e.key=='Enter')sub();};}
+
+const L={fact:null,slow:false};let G=null;
+function ramInit(){$('#r-go').onclick=()=>{const q=$('#r-q');q.className='q';q.textContent='7 × 8';$('#r-tip').textContent=tr('Don’t think of the answer.');$('#r-go').hidden=true;
+  setTimeout(()=>{if(!$('#r-q'))return;$('#r-q').textContent='?';$('#r-q').className='q hint';$('#r-tip').textContent=tr('Did the answer appear in your mind anyway?');$('#r-ch').hidden=false;},2500);};
+  $$('#r-ch [data-a]').forEach(b=>b.onclick=()=>{$('#fb').textContent=b.dataset.a=='0'?tr('Exactly. 56 arrived on its own, and you couldn’t slow it down or speed it up. That’s memory retrieval, and it works at about the same speed in every student.'):tr('Most people find 56 appears anyway. Try it with 6 × 7: the answer comes whether you want it or not.');});}
+function factDraw(){const el=$('#ft');if(!el)return;
+  el.innerHTML=tr('<button class="btn primary block" id="ft-go">Start · 10 quick facts</button>');
+  $('#ft-go').onclick=()=>{L.q=[];for(let i=0;i<10;i++){const a=r29(),b=r29();L.q.push(Math.random()<.65?{t:a+' × '+b,r:a*b}:{t:a+' + '+b,r:a+b});}L.i=0;L.times=[];L.err=0;factQ();};}
+function factQ(){const el=$('#ft');if(!el)return;const q=L.q[L.i];
+  el.innerHTML='<div class="stage calm" style="min-height:110px"><div class="toprow" style="min-height:20px"><span>'+(L.i+1)+tr(' of 10</span></div><div class="q">')+q.t+tr('</div><div class="msg" id="ft-m"></div></div><div class="row"><input class="txt" id="ft-in" inputmode="numeric" autocomplete="off" aria-label="Answer" placeholder="Answer"><button class="btn primary" id="ft-ok" style="flex:0 0 96px">Check</button></div>');
+  const inp=$('#ft-in');inp.focus({preventScroll:true});L.t0=performance.now();
+  const sub=()=>{const v=inp.value.trim();if(!v){$('#ft-m').className='msg bad';$('#ft-m').textContent=tr('Enter an answer first');return;}
+    if(+v===q.r){L.times.push(performance.now()-L.t0);L.i++;if(L.i<10)factQ();else factDone();}
+    else{L.err++;$('#ft-m').className='msg soft';$('#ft-m').textContent=tr('Try again');inp.value='';}};
+  $('#ft-ok').onclick=sub;inp.onkeydown=e=>{if(e.key=='Enter')sub();};inp.oninput=()=>{$('#ft-m').textContent='';if(inp.value&&+inp.value===q.r)sub();};}
+function factDone(){const el=$('#ft');if(!el)return;const t=[...L.times].sort((a,b)=>a-b),med=(t[4]+t[5])/2;L.fact=med;L.slow=med>2000||L.err>1;if($('#nx-tip'))$('#nx-tip').textContent=L.slow?tr('Your basic speed check suggests starting with 1 digit × 1 digit. Practice is set up for that.'):'';
+  el.innerHTML=tr('<div class="stat"><div class="k">Your typical time per fact</div><div class="v">')+sec(med)+'</div></div><p>'+(L.slow?tr('Some facts took longer than 2 seconds or needed a second try. That’s common, and it’s the first thing to make instant. Starting with 1 digit × 1 digit in calm mode strengthens it quickly.'):tr('This is your processor speed, and fast students answer these in about the same time. So your processor isn’t the problem. Keep reading: part 4 shows what is.'))+tr('</p><button class="btn block" id="ft-again">↻ Try again</button>');
+  $('#ft-again').onclick=factDraw;}
+function gapDraw(){const el=$('#gp');if(!el)return;
+  el.innerHTML=tr('<button class="btn primary block" id="gp-go">Time one sum</button>')+(L.fact?tr('<p class="note">Using your basic speed: ')+sec(L.fact)+tr(' per fact.</p>'):tr('<p class="note">Do the basic speed check above for an exact result. Until then this assumes 1.5s per fact.</p>'));
+  $('#gp-go').onclick=gapQ;}
+function gapQ(){const el=$('#gp');if(!el)return;let t,u,b;do{t=r29();u=r29();b=r29();}while(u*b<10);
+  const p1=u*b,c1=Math.floor(p1/10),p2=t*b,a=p2%10+c1;G={res:(t*10+u)*b,text:(t*10+u)+' × '+b,facts:3+(a>=10?1:0)};
+  el.innerHTML='<div class="stage calm" style="min-height:110px"><div class="q">'+G.text+tr('</div><div class="msg" id="gp-m"></div></div><div class="row"><input class="txt" id="gp-in" inputmode="numeric" autocomplete="off" aria-label="Answer" placeholder="Answer"><button class="btn primary" id="gp-ok" style="flex:0 0 96px">Check</button></div>');
+  const inp=$('#gp-in');inp.focus({preventScroll:true});const t0=performance.now();
+  const sub=()=>{const v=inp.value.trim();if(!v){$('#gp-m').className='msg bad';$('#gp-m').textContent=tr('Enter an answer first');return;}
+    if(+v===G.res)gapDone(performance.now()-t0);else{$('#gp-m').className='msg soft';$('#gp-m').textContent=tr('Not quite. Take a breath and try again.');inp.value='';}};
+  $('#gp-ok').onclick=sub;inp.onkeydown=e=>{if(e.key=='Enter')sub();};inp.oninput=()=>{$('#gp-m').textContent='';if(inp.value&&+inp.value===G.res)sub();};}
+function gapDone(ms){const el=$('#gp');if(!el)return;const f=L.fact||1500,exp=f*G.facts,gap=Math.max(0,ms-exp),mx=Math.max(ms,exp);
+  el.innerHTML=tr('<div class="bars"><div class="bar"><span>Facts only</span><i style="width:')+Math.max(6,exp/mx*100)+'%;background:var(--mem)"></i><b>'+sec(exp)+tr('</b></div><div class="bar"><span>Your time</span><i style="width:')+Math.max(6,ms/mx*100)+'%;background:var(--calm)"></i><b>'+sec(ms)+'</b></div></div>'+
+  tr('<div class="stat"><div class="k">Your memory gap</div><div class="v">')+sec(gap)+'</div></div>'+
+  '<p>'+(gap>1000?(LANG=='hi'?G.text+' में सिर्फ़ '+G.facts+' basic facts हैं। आपकी speed से इनमें '+sec(exp)+' लगते हैं। बाकी '+sec(gap)+' नंबर याद रखने, दोबारा जाँचने और झिझकने में गए। यही आपका memory gap है, और इसी की practice यह app कराता है।':G.text+' holds only '+G.facts+' basic facts. At your speed they take '+sec(exp)+'. The other '+sec(gap)+' went into holding numbers, re-checking and hesitating. That’s your memory gap, and it’s exactly what this app trains.'):tr('Your gap is small: you held the numbers well. The next step is keeping it small under pressure.'))+tr('</p><div class="grid2"><button class="btn mem" id="gp-train">Close the gap: hold the carry</button><button class="btn" id="gp-again">↻ Try another sum</button></div>');
+  $('#gp-again').onclick=gapQ;$('#gp-train').onclick=()=>presetMemory('ca');}
+const TF=[.8,.8,.8,.8],TW=[.2,.2,.2],TG=[2,1.5,2.7];
+function tlInit(){const sum=a=>a.reduce((x,y)=>x+y,0),fast=sum(TF)+sum(TW),slow=sum(TF)+sum(TG),w1=fast/slow*100;
+  const row=p=>TF.map((f,i)=>'<div class="seg f" style="flex-grow:'+f+'"></div>'+(i<3?'<div class="seg g" id="'+p+i+'" style="flex-grow:'+TW[i]+'"></div>':'')).join('');
+  $('#tl').innerHTML=tr('<div class="tl"><div><div class="who"><span>Topper</span><span>')+fast.toFixed(1)+' s</span></div><div class="track" style="width:'+w1+'%">'+row('a')+tr('</div></div><div><div class="who"><span>Slower student</span><span id="tl-t2">')+fast.toFixed(1)+' s</span></div><div class="track" id="tk2" style="width:'+w1+'%">'+row('b')+'</div></div></div>'+
+   tr('<div class="legend"><span><i style="background:var(--mem)"></i>Basic fact</span><span><i style="background:var(--line-2)"></i>Write and move on</span><span><i style="background:var(--bad)"></i>Gap</span></div>');
+  let on=false;$('#tl-go').onclick=()=>{on=!on;$('#tk2').style.width=(on?100:w1)+'%';TG.forEach((g,i)=>{const s=$('#b'+i);s.style.flexGrow=on?g:TW[i];s.classList.toggle('red',on);});
+    $('#tl-t2').textContent=(on?slow:fast).toFixed(1)+' s';$('#tl-go').textContent=on?tr('Hide the gaps'):tr('Show the gaps');
+    $('#tl-fb').textContent=on?tr('Same four facts at the same speed. The slower student lost ')+(slow-fast).toFixed(1)+tr(' seconds in the gaps: the carry faded, then a re-check (“was it 54?”), then a freeze. None of that is calculation.'):'';};}
+function plankInit(){const s=$('#pk'),b=$('#pk-go'),f=$('#pk-fb');let n=false;
+  const set=()=>{s.classList.toggle('safe',n);s.classList.toggle('fear',!n);b.textContent=n?tr('Remove the safety net'):tr('Add a safety net');
+    f.textContent=n?tr('Same plank. Same legs. With a net below, they walk straight across.'):tr('This plank is easy to walk on the ground. Over a 100 m drop, fear of falling makes them wobble.');};
+  set();b.onclick=()=>{n=!n;set();};}
+function presetMemory(d){if(M.ph!='idle'&&M.ph!='res'){show('memory');return;}$('#m-d').value=d;M.d=d;mUI();mStats();show('memory');window.scrollTo(0,0);}
+function rtDraw(){const el=$('#rt');if(!el)return;
+  el.innerHTML=tr('<div class="stage mem-stage" style="min-height:96px"><div class="q hint" id="rt-q">5 digits · 2 seconds</div><div class="msg soft" id="rt-m"></div></div><button class="btn mem block" id="rt-go">Show me the digits</button>');
+  $('#rt-go').onclick=()=>{const d=Array.from({length:5},()=>1+Math.floor(Math.random()*9));$('#rt-go').hidden=true;const q=$('#rt-q');q.className='q';q.style.color='var(--mem-ink)';q.textContent=d.join(' ');
+    setTimeout(()=>{if(!$('#rt-q'))return;q.textContent='?';q.className='q hint';
+      el.insertAdjacentHTML('beforeend',tr('<div class="row"><input class="txt" id="rt-in" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="The five digits in order" placeholder="Type them in order"><button class="btn mem" id="rt-ok" style="flex:0 0 96px">Check</button></div>'));
+      const inp=$('#rt-in');inp.focus({preventScroll:true});
+      const sub=()=>{const v=inp.value.replace(/\D/g,'');if(v.length<5){$('#rt-m').className='msg bad';$('#rt-m').textContent=tr('Type all 5 digits first');return;}
+        const k=d.filter((x,i)=>String(x)===v[i]).length;
+        el.innerHTML=tr('<div class="stat"><div class="k">You held</div><div class="v">')+k+tr(' of 5</div></div><p class="note">The digits were ')+d.join(' ')+'.</p><p>'+(k==5?tr('Your RAM held all five while doing nothing else. A real sum asks for more: holding numbers <b>while</b> recalling facts and writing. That is the part worth training.'):tr('In 68 × 9 your mind has to hold numbers like these <b>while</b> also recalling facts and writing. If even five quiet digits slip, that is where your time goes in the exam. The good news: this is the most trainable part.'))+tr('</p><div class="grid2"><button class="btn mem" id="rt-train">Train your RAM</button><button class="btn" id="rt-again">↻ Try again</button></div>');
+        $('#rt-train').onclick=()=>presetMemory('smw');$('#rt-again').onclick=rtDraw;};
+      $('#rt-ok').onclick=sub;inp.onkeydown=e=>{if(e.key=='Enter')sub();};inp.oninput=()=>{$('#rt-m').textContent='';};
+    },2000);};}
+const AN={long:[
+ {f:0,r:['72'],t:'Fetch the fact 8 × 9 = 72.'},
+ {r:['72'],h:0,t:'Store 72 in mind.'},
+ {f:1,r:['72','54'],fd:0,t:'Fetch 6 × 9 = 54, while still holding 72.'},
+ {r:['72','54'],fd:0,t:'Store 54. Two numbers now compete for space, and 72 starts to fade.'},
+ {r:['72','54'],h:0,t:'Go back for 72.'},
+ {r:['7','2','54'],t:'Split 72 into 7 and 2. Three numbers held at once.'},
+ {r:['7','2','54'],h:2,t:'Fetch 54.'},
+ {f:2,r:['2','61'],t:'Fetch 4 + 7 = 11, so 54 + 7 = 61.'},
+ {r:['2','61'],h:0,t:'Go back for the 2 you were holding.'},
+ {r:[],p:'612',t:'Write 612, all at the end. Up to 3 numbers were held in mind.'}],
+ smart:[
+ {f:0,r:['72'],t:'Fetch the fact 8 × 9 = 72.'},
+ {r:['7'],p:'2',t:'Write 2 at once. Hold only the carry, 7.'},
+ {f:1,r:['7','54'],p:'2',t:'Fetch 6 × 9 = 54.'},
+ {f:2,r:['5','1'],p:'12',t:'4 + 7 = 11: write 1, hold 1.'},
+ {f:3,r:[],p:'612',t:'5 + 1 = 6: write 6. Done in 5 steps, never more than 2 numbers held.'}]};
+const A={m:'long',i:0,play:!matchMedia('(prefers-reduced-motion: reduce)').matches,t:null};
+function anDraw(){const fr=AN[A.m][A.i];
+  $$('#an-facts span').forEach((e,k)=>e.classList.toggle('on',fr.f===k));
+  $$('#an-slots i').forEach((e,k)=>{const v=fr.r[k];e.textContent=v||'';e.className=(v?'full':'')+(fr.h===k?' hi':'')+(fr.fd===k?' fade':'');});
+  const n=fr.r.length;$('#an-n').textContent=n;$('#an-bar').style.width=(n/3*100)+'%';$('#an-bar').style.background=n>=3?'var(--bad)':n==2?'var(--warn)':'var(--calm)';
+  const pp=(fr.p||'').padStart(3,' ');$$('#an-paper .cell').forEach((e,k)=>{e.textContent=pp[k].trim();});
+  $('#an-cap').textContent=tr(fr.t);$('#an-step').textContent=tr('Step ')+(A.i+1)+tr(' of ')+AN[A.m].length;
+  $('#an-play').textContent=A.play?tr('⏸ Pause'):tr('▶ Play');}
+function anTick(){clearTimeout(A.t);if(!A.play)return;A.t=setTimeout(()=>{if(view=='learn'){const L2=AN[A.m].length;A.i=(A.i+1)%L2;anDraw();}anTick();},A.i==AN[A.m].length-1?3200:1700);}
+function anMode(m){A.m=m;A.i=0;$('#an-long').setAttribute('aria-pressed',String(m=='long'));$('#an-smart').setAttribute('aria-pressed',String(m=='smart'));anDraw();anTick();}
+function anInit(){$('#an-long').onclick=()=>anMode('long');$('#an-smart').onclick=()=>anMode('smart');
+  $('#an-play').onclick=()=>{A.play=!A.play;if(A.play)anTick();else clearTimeout(A.t);anDraw();};
+  anDraw();anTick();}
+const HM=[
+ {w:0,r:'',p:'',t:'The eye sees 87 × 9.'},
+ {w:1,r:'7 × 9',p:'',t:'The mind reads the first part: 7 × 9.'},
+ {w:2,f:0,r:'7 × 9',p:'',t:'It goes to memory: what is 7 × 9?'},
+ {w:3,f:0,r:'63',p:'',t:'Memory sends back 63. No calculation, just a fetch.'},
+ {w:4,r:'6',p:'3',t:'The hand writes 3. The mind keeps only 6.'},
+ {w:1,r:'6 · 8×9',p:'3',t:'Still holding 6, the mind reads 8 × 9.'},
+ {w:2,f:1,r:'6 · 8×9',p:'3',t:'Back to memory: 8 × 9?'},
+ {w:3,f:1,r:'6 · 72',p:'3',t:'Memory sends back 72.'},
+ {w:2,f:2,r:'6 · 72',p:'3',t:'Add the held 6: memory knows 2 + 6 = 8.'},
+ {w:3,f:2,r:'78',p:'3',t:'So 72 + 6 = 78.'},
+ {w:4,r:'',p:'783',t:'The hand writes 78. Answer: 783. The mind never held more than two things.'}];
+const HS={i:0,play:true,t:null};
+function hmDraw(){const fr=HM[HS.i];for(let k=0;k<5;k++)$('#hw'+k).classList.toggle('go',fr.w===k);
+  for(let k=0;k<3;k++)$('#hm-f'+k).classList.toggle('on',fr.f===k);
+  $('#hm-ram').textContent=fr.r;$('#hm-paper').textContent=fr.p.padStart(3,' ').split('').join(' ');
+  
+  $('#hm-cap').textContent=tr(fr.t);$('#hm-step').textContent=tr('Step ')+(HS.i+1)+tr(' of ')+HM.length;$('#hm-play').textContent=HS.play?tr('⏸ Pause'):tr('▶ Play');}
+function hmTick(){clearTimeout(HS.t);if(!HS.play)return;HS.t=setTimeout(()=>{if(view=='learn'){HS.i=(HS.i+1)%HM.length;hmDraw();}hmTick();},HS.i==HM.length-1?3400:1900);}
+function hmInit(){$('#hm-play').onclick=()=>{HS.play=!HS.play;if(HS.play)hmTick();else clearTimeout(HS.t);hmDraw();};hmDraw();hmTick();}
+const LP={i:0};
+function lpShow(i,scroll){const ps=$$('.lp');LP.i=Math.max(0,Math.min(ps.length-1,i));ps.forEach((p,k)=>{p.hidden=k!==LP.i;});
+  $('#lp-dots').innerHTML=ps.map((_,k)=>'<button type="button" class="dot'+(k==LP.i?' on':'')+'" aria-label="'+(k+1)+'" data-lp="'+k+'"></button>').join('');
+  $$('#lp-dots [data-lp]').forEach(b=>b.onclick=()=>lpShow(+b.dataset.lp,true));
+  $('#lp-count').textContent=(LP.i+1)+' / '+ps.length;$('#lp-prev').style.visibility=LP.i?'visible':'hidden';$('#lp-next').hidden=LP.i==ps.length-1||LP.i==0;
+  if(scroll){const top=$('#v-learn').getBoundingClientRect().top+scrollY-70;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});}}
+function lpInit(){$('#lp-prev').onclick=()=>lpShow(LP.i-1,true);$('#lp-next').onclick=()=>lpShow(LP.i+1,true);
+  $$('[data-next]').forEach(b=>b.onclick=()=>lpShow(LP.i+1,true));
+  $('#more-btn').onclick=()=>{const m=$('#more'),open=m.hidden;m.hidden=!open;$('#more-btn').setAttribute('aria-expanded',String(open));if(open)m.scrollIntoView({behavior:'smooth',block:'start'});};
+  lpShow(0);}
+function learnInit(){lpInit();
+  $$('[data-go]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
+  const PV=['Not quite. Slowness is what you notice, like the fever. Something underneath causes it.','Exactly. Slowness is the fever. The causes underneath are what we fix.'];
+  $$('[data-pv]').forEach(b=>b.onclick=()=>{$('#pv-fb').textContent=tr(PV[+b.dataset.pv]);});
+  const DR=['Most students actually use approach 2: mock test after mock test at full pressure. It feels free, but it costs time, energy and confidence.','Right. Mock test after mock test at full pressure is approach 2. It feels free, but it costs time, energy and confidence, sometimes years. This app takes approach 1.'];
+  $$('[data-dr]').forEach(b=>b.onclick=()=>{$('#dr-fb').textContent=tr(DR[+b.dataset.dr]);});
+  ramInit();factDraw();plankInit();tlInit();gapDraw();rtDraw();anInit();hmInit();
+  $('#fs-go').onclick=()=>{const q=$('#fs-q'),m=$('#fs-m');q.textContent='68 × 9';m.textContent='';setTimeout(()=>{q.textContent='612';m.textContent=tr('That’s how it looks from outside. Now step through it slowly: every step is a fact you already know.');},900);};
+  $('#w-next').onclick=()=>{if(W.st<W.P.s.length)W.st++;else W.st=0;wDraw();};$('#w-prev').onclick=()=>{if(W.st>0)W.st--;wDraw();};$('#w-new').onclick=()=>wLoad(r29(),r29(),r29());wLoad(6,8,9);
+  $('#go-p').onclick=()=>{presetPractice(L.slow?1:2);show('practice');window.scrollTo(0,0);};
+  $('#go-m').onclick=()=>presetMemory('smw');
+}
+
+/* physical keyboard for the pads */
+document.addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='SELECT'||t.tagName=='TEXTAREA'))return;
+  let k=null;if(/^[0-9]$/.test(e.key))k=e.key;else if(e.key=='Backspace')k='del';else if(e.key=='Enter')k='ok';else if(e.key=='ArrowRight'||e.key==' ')k='next';else if(e.key=='ArrowLeft')k='prev';else if(e.key=='Tab'&&view=='memory'&&M.ph=='rec')k=e.shiftKey?'prev':'next';if(!k)return;
+  if(view=='practice'&&k!='next'&&k!='prev'){e.preventDefault();pKey(k);}
+  else if(view=='memory'){e.preventDefault();if(k=='ok'){$('#m-go').click();}else mKey(k);}});
+
+/* ===== Game layer: XP, levels, combos, badges ===== */
+const GX={xp:0,best:0,combo:0,solved:0,perf:0};
+try{const s=JSON.parse(localStorage.getItem('cme-game')||'{}');for(const k of ['xp','best','solved','perf'])if(+s[k])GX[k]=+s[k];}catch(e){}
+const GR=['Rookie','Calm Cat','Number Ninja','RAM Wizard','Grandmaster'],GE=['🌱','🐱','🥷','🧙','👑'];
+const BD=[['first','🎯','First hit',()=>GX.solved>=1],['c5','🔥','5 in a row',()=>GX.best>=5],['c10','⚡','10 in a row',()=>GX.best>=10],['s50','💯','50 solved',()=>GX.solved>=50],['pf','🧠','Perfect recall',()=>GX.perf>=1],['l3','🥷','Level 3',()=>gLv()>=3]];
+const gLv=()=>Math.floor(Math.sqrt(GX.xp/40))+1,gRed=!!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function gSave(){try{localStorage.setItem('cme-game',JSON.stringify({xp:GX.xp,best:GX.best,solved:GX.solved,perf:GX.perf}));}catch(e){}}
+function gHud(){return '<div class="gm-hud"><b class="gm-n"></b><div><div class="gm-top"><span class="gm-rank"></span><span class="gm-xp"></span></div><div class="gm-bar"><i></i></div></div><div class="gm-combo"></div></div><div class="gm-badges"></div>';}
+function gDraw(){const L=gLv(),a=40*(L-1)*(L-1),b=40*L*L,r=Math.min(4,Math.floor((L-1)/2));
+  document.querySelectorAll('.gm-hud').forEach(h=>{h.querySelector('.gm-n').innerHTML='<em>'+GE[r]+'</em>LV '+L;h.querySelector('.gm-rank').textContent=tr(GR[r]);h.querySelector('.gm-xp').textContent=GX.xp+' XP';h.querySelector('.gm-bar i').style.width=((GX.xp-a)/(b-a)*100)+'%';
+    const c=h.querySelector('.gm-combo');c.textContent='🔥 '+GX.combo;c.classList.toggle('hot',GX.combo>=3);});
+  document.querySelectorAll('.gm-badges').forEach(e=>{e.innerHTML=BD.map(d=>'<span class="gm-b'+(d[3]()?'':' lock')+'">'+d[1]+' '+tr(d[2])+'</span>').join('');});}
+function gPop(t,top){const e=document.createElement('div');e.className='gm-pop';e.textContent=t;e.style.top=(top||28)+'%';document.body.appendChild(e);setTimeout(()=>e.remove(),1150);}
+function gBurst(){if(gRed)return;const E=['🎉','✨','⭐','💜','🔥','🎊'];for(let i=0;i<22;i++){const e=document.createElement('span');e.className='gm-c';e.textContent=E[i%E.length];e.style.setProperty('--dx',(Math.random()*340-170)+'px');e.style.setProperty('--dy',(Math.random()*260-90)+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),1350);}}
+function gShake(){const s=document.querySelector(view=='memory'?'#v-memory .stage':'#p-stage');if(!s||gRed)return;s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');}
+function gEvent(ok,kind,n){const L0=gLv(),had=BD.map(d=>d[3]());let g=0;
+  if(kind=='p'){if(ok){GX.combo++;GX.solved++;GX.best=Math.max(GX.best,GX.combo);g=10*Math.min(5,1+Math.floor(GX.combo/3));}else{GX.combo=0;if(!(typeof calm=='function'&&calm()))gShake();}}
+  else{g=8*(n||0);if(ok){GX.perf++;GX.combo++;GX.best=Math.max(GX.best,GX.combo);g+=20;gBurst();}else{GX.combo=0;}}
+  GX.xp+=g;if(g)gPop('+'+g+' XP'+(kind=='p'&&GX.combo>=3?' · x'+Math.min(5,1+Math.floor(GX.combo/3)):''));
+  if(gLv()>L0){gBurst();setTimeout(()=>gPop('🚀 '+tr('Level up!')+' LV '+gLv(),20),500);}
+  BD.forEach((d,i)=>{if(!had[i]&&d[3]())setTimeout(()=>gPop('🏅 '+tr(d[2]),40),900);});
+  gSave();gDraw();}
+function gInit(){['#v-practice','#v-memory'].forEach(s=>{const d=document.createElement('div');d.innerHTML=gHud();$(s).prepend(...d.childNodes);});gDraw();}
+
+pLabels();mUI();mStats();learnInit();applyLang(true);gInit();show(location.hash.slice(1));
+
+function applyLang(first){
+  document.documentElement.lang=LANG==='hi'?'hi':'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const svg=el instanceof SVGElement;
+    if(el.dataset.en==null)el.dataset.en=svg?el.textContent:el.innerHTML;
+    const v=LANG==='hi'?(TRS[el.dataset.i18n]||el.dataset.en):el.dataset.en;
+    if(svg)el.textContent=v;else el.innerHTML=v;});
+  const lb=$('#lang-btn');if(lb){lb.textContent=LANG==='hi'?'English':'हिंदी';lb.setAttribute('aria-label',LANG==='hi'?'Switch to English':'हिंदी में देखें');}
+  if(first&&LANG==='en')return;
+  pad($('#p-pad'),'ok',pKey);pad($('#m-pad'),'next',mKey);
+  if(!P.run){pLabels();$('#p-q').className='q hint';$('#p-q').textContent=tr('Press start');$('#p-go').textContent=tr('▶ Start');pMsg('');}
+  if(M.ph==='idle'||M.ph==='res'){mUI();mDisp(tr('Press start'),true);$('#m-slots').innerHTML='';mMsg('');$('#m-go').textContent=tr('▶ Start');M.ph='idle';}
+  hmDraw();anDraw();if(W.P)wLoad(W.P.t,W.P.u,W.P.b);
+  if(!$('#r-go').hidden){$('#r-q').textContent=tr('Ready?');}
+  $('#fs-m').textContent=tr('Watch it at full speed first.');$('#fs-q').textContent='68 × 9';
+  plankInit();tlInit();$('#tl-go').textContent=tr('Show the gaps');$('#tl-fb').textContent='';
+  if(!L.q||L.i>=10||L.i===undefined)factDraw();gapDraw();rtDraw();
+  $('#pv-fb').textContent='';if($('#dr-fb'))$('#dr-fb').textContent='';lpShow(LP.i);
+}
+$('#lang-btn').onclick=()=>{LANG=LANG==='hi'?'en':'hi';try{localStorage.setItem('cme-lang',LANG);}catch(e){}applyLang(false);};
+</script>
+</body>
+</html>
